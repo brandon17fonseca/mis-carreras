@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mis Carreras">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Mis Carreras</title>
+<style>
+  :root{
+    --bg:#F6F4EF; --card:#FFFFFF; --ink:#2B3140; --soft:#6B7280; --line:#ECE8E1; --field:#FBFAF7;
+    --mint:#CFEBDD; --mint-d:#2F7D5B; --rose:#F7D4D9; --rose-d:#A4404F;
+    --sky:#D6E5F7; --sky-d:#3A6EA5; --lav:#E1DCF6; --lav-d:#5B4FA0;
+    --peach:#FBE3CD; --peach-d:#A8622A; --butter:#FAF0C8; --butter-d:#8A6D12; --lime:#DDEFCB; --lime-d:#4F7A23;
+    --r:20px; --shadow:0 1px 2px rgba(43,49,64,.05),0 6px 18px rgba(43,49,64,.06);
+    --top:env(safe-area-inset-top); --bot:env(safe-area-inset-bottom);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.35;
+    -webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+  body{padding-bottom:calc(78px + var(--bot))}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+  input,select{font:inherit;color:var(--ink)}
+  .num{font-variant-numeric:tabular-nums}
+  header{position:sticky;top:0;z-index:5;background:rgba(246,244,239,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding:calc(12px + var(--top)) 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  header h1{margin:0;font-size:21px;letter-spacing:-.3px}
+  header .sub{color:var(--soft);font-size:13px;text-transform:capitalize}
+  .sync{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:650;white-space:nowrap}
+  .sync i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+  main{padding:2px 16px 16px;max-width:560px;margin:0 auto}
+  .view{display:none}.view.on{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin:12px 0}
+  .card h2{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.6px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .muted{color:var(--soft)} .small{font-size:13px} .tiny{font-size:12px}
+  .big{font-size:32px;font-weight:780;letter-spacing:-.6px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px} .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{border-radius:16px;padding:11px 12px}
+  .stat .t{font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.4px;font-weight:650}
+  .stat .v{font-size:19px;font-weight:750;margin-top:2px}
+  .stat .n{font-size:12px;color:var(--soft);margin-top:1px}
+  .bg-mint{background:var(--mint)}.bg-rose{background:var(--rose)}.bg-sky{background:var(--sky)}.bg-lav{background:var(--lav)}
+  .bg-peach{background:var(--peach)}.bg-butter{background:var(--butter)}.bg-lime{background:var(--lime)}
+
+  /* Turno */
+  .turno{display:flex;align-items:center;gap:14px}
+  .turno .ico{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:0 0 52px}
+  .reloj{font-size:30px;font-weight:780;letter-spacing:-.5px}
+  .pulse{width:9px;height:9px;border-radius:50%;background:var(--mint-d);display:inline-block;animation:pulse 1.6s infinite;vertical-align:middle}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,125,91,.45)}70%{box-shadow:0 0 0 9px rgba(47,125,91,0)}100%{box-shadow:0 0 0 0 rgba(47,125,91,0)}}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:16px;padding:14px 16px;font-size:17px;font-weight:720;min-height:54px}
+  .btn:active{transform:scale(.98)}
+  .btn-dark{background:var(--ink);color:#fff}.btn-dark:disabled{opacity:.45}
+  .btn-mint{background:var(--mint);color:var(--mint-d)}.btn-rose{background:var(--rose);color:var(--rose-d)}
+  .btn-sky{background:var(--sky);color:var(--sky-d)}.btn-peach{background:var(--peach);color:var(--peach-d)}
+  .btn-ghost{color:var(--sky-d);font-weight:650;min-height:44px;padding:8px}
+  .btn-ghost.danger{color:var(--rose-d)}
+  .acciones{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin:12px 0}
+  .acciones .btn{min-height:76px;font-size:19px;border-radius:20px;flex-direction:column;gap:2px}
+  .acciones .btn small{font-size:12px;font-weight:600;opacity:.8}
+
+  /* Listas */
+  .item{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+  .item:last-child{border-bottom:0}
+  .dot{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:0 0 36px}
+  .item .mid{flex:1;min-width:0}
+  .item .mid .a{font-weight:650}
+  .item .mid .b{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .der{text-align:right;font-weight:750}
+  .vacio{color:var(--soft);text-align:center;padding:18px 0;font-size:15px}
+  .bar-row{display:grid;grid-template-columns:96px 1fr 92px;align-items:center;gap:8px;padding:5px 0;font-size:14px}
+  .bar{height:12px;border-radius:6px;background:#EFECE6;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:6px;background:var(--sky-d);opacity:.55}
+  .bar-row.top .bar i{background:var(--mint-d);opacity:.75}
+  .metodos .row{padding:8px 0;border-bottom:1px solid var(--line)} .metodos .row:last-child{border-bottom:0}
+  .seg{display:flex;background:#EDEAE3;border-radius:14px;padding:4px;gap:4px}
+  .seg button{flex:1;border-radius:11px;padding:10px;font-weight:650;color:var(--soft)}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .periodo{display:flex;align-items:center;justify-content:space-between;margin:12px 0 0}
+  .periodo button{width:44px;height:44px;border-radius:12px;background:#EDEAE3;font-size:20px;font-weight:700}
+  .periodo b{font-size:16px;text-transform:capitalize}
+
+  /* Hoja inferior */
+  .velo{position:fixed;inset:0;background:rgba(43,49,64,.38);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+  .velo.on{opacity:1;pointer-events:auto}
+  .hoja{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-radius:24px 24px 0 0;max-height:94vh;overflow:auto;
+    -webkit-overflow-scrolling:touch;padding:8px 16px calc(16px + var(--bot));transform:translateY(105%);transition:transform .22s ease;visibility:hidden}
+  .hoja.on{transform:none;visibility:visible}
+  .hoja .in{max-width:560px;margin:0 auto}
+  .grab{width:44px;height:5px;border-radius:3px;background:#D8D3CA;margin:4px auto 10px}
+  .hoja h3{margin:2px 0 10px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border-radius:12px;padding:10px 13px;font-weight:650;background:#EDEAE3;color:var(--soft);min-height:44px}
+  .chip.on{background:var(--ink);color:#fff}
+  .chips.cuatro{display:grid;grid-template-columns:repeat(4,1fr)} .chips.tres{display:grid;grid-template-columns:repeat(3,1fr)}
+  .chips.cuatro .chip,.chips.tres .chip{padding:10px 4px;text-align:center}
+  .monto{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:18px;padding:10px 16px;margin:12px 0;box-shadow:var(--shadow)}
+  .monto .v{font-size:38px;font-weight:800;letter-spacing:-1px}
+  .monto input[type=time]{border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:6px 8px;font-size:15px;min-width:118px;max-width:130px}
+  .teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .teclado button{height:54px;border-radius:14px;background:#fff;font-size:24px;font-weight:650;box-shadow:0 1px 2px rgba(43,49,64,.08)}
+  .teclado button:active{background:#EDEAE3}
+  .field{margin:10px 0}
+  .field label{display:block;font-size:12px;font-weight:700;color:var(--soft);margin:0 0 5px 2px;text-transform:uppercase;letter-spacing:.4px}
+  .input{width:100%;background:var(--field);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px;outline:none;-webkit-appearance:none;appearance:none;min-height:50px}
+  .input:focus{border-color:#B9C9E8;background:#fff}
+  .split{background:#fff;border-radius:16px;padding:6px 14px;margin:8px 0}
+  .split .row{padding:6px 0;border-bottom:1px solid var(--line)} .split .row:last-child{border-bottom:0}
+  .split input{width:130px;text-align:right;border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:8px 10px;font-size:16px}
+  .aviso{background:var(--butter);color:var(--butter-d);border-radius:14px;padding:11px 13px;font-size:14px;font-weight:600;margin:10px 0}
+  .aviso.rosa{background:var(--rose);color:var(--rose-d)}
+  .toggle{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;font-weight:650}
+  .sw{width:50px;height:30px;border-radius:15px;background:#D8D3CA;position:relative;transition:background .15s;flex:0 0 50px}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .sw.on{background:var(--mint-d)} .sw.on::after{left:23px}
+
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + var(--bot))}
+  nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;font-size:12px;font-weight:650;color:#9AA0AA}
+  nav svg{width:24px;height:24px} nav button.on{color:var(--ink)} nav button.on svg{background:var(--sky);border-radius:10px;padding:2px;width:42px}
+  .toast{position:fixed;left:50%;bottom:calc(88px + var(--bot));transform:translate(-50%,30px);opacity:0;z-index:40;background:var(--ink);color:#fff;
+    padding:12px 16px;border-radius:14px;font-weight:600;font-size:15px;max-width:92vw;transition:all .22s ease;pointer-events:none;text-align:center}
+  .toast.on{transform:translate(-50%,0);opacity:1} .toast.err{background:var(--rose-d)}
+  .toast button{color:#fff;text-decoration:underline;font-weight:700;margin-left:8px;pointer-events:auto}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="titulo">Mis Carreras</h1><div class="sub" id="fechaHoy"></div></div>
+  <button class="sync" id="syncPill"></button>
+</header>
+
+<main>
+  <section class="view on" id="v-hoy"></section>
+  <section class="view" id="v-historial"></section>
+  <section class="view" id="v-resumen"></section>
+  <section class="view" id="v-ajustes"></section>
+</main>
+
+<div class="velo" id="velo"></div>
+<div class="hoja" id="hoja"><div class="in" id="hojaIn"></div></div>
+
+<nav id="nav">
+  <button class="on" data-v="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Hoy</button>
+  <button data-v="historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg>Días</button>
+  <button data-v="resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumen</button>
+  <button data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  // ================= Constantes =================
+  const PLATAFORMAS = [
+    { k: "Uber", c: "#2B3140", bg: "#E4E6EA", s: "U" },
+    { k: "Didi", c: "#A8622A", bg: "#FBE3CD", s: "D" },
+    { k: "InDriver", c: "#4F7A23", bg: "#DDEFCB", s: "iD" },
+    { k: "Particular", c: "#5B4FA0", bg: "#E1DCF6", s: "P" }
+  ];
+  const METODOS = ["Efectivo", "Nequi", "Daviplata", "Tarjeta", "Llave", "Saldo app"];
+  const METODOS_GASTO = ["Efectivo", "Nequi", "Daviplata", "Tarjeta", "Llave"];
+  const CATEGORIAS = [
+    { k: "Gasolina", e: "⛽", bg: "#FBE3CD" }, { k: "Comida", e: "🍽️", bg: "#FAF0C8" }, { k: "Lavada", e: "🫧", bg: "#D6E5F7" },
+    { k: "Peaje", e: "🛣️", bg: "#E1DCF6" }, { k: "Parqueadero", e: "🅿️", bg: "#D6E5F7" }, { k: "Mantenimiento", e: "🔧", bg: "#F7D4D9" },
+    { k: "Otro", e: "🧾", bg: "#EDEAE3" }
+  ];
+  const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+  // ================= Utilidades =================
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const pad = (n) => String(n).padStart(2, "0");
+  const isoDe = (ms) => { const d = new Date(ms); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+  const hoyISO = () => isoDe(Date.now());
+  const hhmm = (ms) => { const d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+  const minDe = (h) => { if (!h) return null; const p = String(h).split(":"); return +p[0] * 60 + +p[1]; };
+  const money = (n) => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n || 0)).toLocaleString("es-CO");
+  const km1 = (n) => (Math.round((n || 0) * 10) / 10).toLocaleString("es-CO");
+  const horasTxt = (h) => { const m = Math.round(h * 60); return Math.floor(m / 60) + " h " + pad(m % 60); };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const digits = (s) => Number(String(s || "").replace(/\D/g, "")) || 0;
+  const dec = (s) => { const n = parseFloat(String(s || "").replace(/\s/g, "").replace(",", ".")); return isFinite(n) ? n : 0; };
+  const fechaLarga = (iso) => { const p = iso.split("-"); const d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString("es-CO", { weekday: "short", day: "numeric", month: "short" }); };
+  const plat = (k) => PLATAFORMAS.find((p) => p.k === k) || PLATAFORMAS[3];
+  const cat = (k) => CATEGORIAS.find((c) => c.k === k) || CATEGORIAS[6];
+  let toastT;
+  function toast(msg, err, accion) {
+    const t = $("#toast"); t.className = "toast on" + (err ? " err" : "");
+    t.innerHTML = esc(msg) + (accion ? '<button id="toastBtn">' + esc(accion.txt) + "</button>" : "");
+    if (accion) $("#toastBtn").onclick = () => { t.className = "toast"; accion.fn(); };
+    clearTimeout(toastT); toastT = setTimeout(() => (t.className = "toast"), accion ? 5000 : (err ? 4500 : 2200));
+  }
+  const vibrar = () => { try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} };
+
+  // ================= Base de datos (en el celular) =================
+  const DB = (function () {
+    let db = null, memoria = { dias: {}, meta: {} };
+    function abrir() {
+      return new Promise((res) => {
+        try {
+          const r = indexedDB.open("mis-carreras", 1);
+          r.onupgradeneeded = () => { const d = r.result; d.createObjectStore("dias", { keyPath: "fecha" }); d.createObjectStore("meta"); };
+          r.onsuccess = () => { db = r.result; res(true); };
+          r.onerror = () => res(false);
+        } catch (e) { res(false); }
+      });
+    }
+    function tx(store, modo, fn) {
+      return new Promise((res, rej) => {
+        const t = db.transaction(store, modo); const req = fn(t.objectStore(store));
+        t.oncomplete = () => res(req ? req.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+      });
+    }
+    return {
+      abrir,
+      todos: () => db ? tx("dias", "readonly", (s) => s.getAll()) : Promise.resolve(Object.values(memoria.dias)),
+      guardar: (d) => db ? tx("dias", "readwrite", (s) => s.put(d)) : Promise.resolve((memoria.dias[d.fecha] = d)),
+      meta: () => db ? tx("meta", "readonly", (s) => s.get("meta")) : Promise.resolve(memoria.meta.meta),
+      guardarMeta: (m) => db ? tx("meta", "readwrite", (s) => s.put(m, "meta")) : Promise.resolve((memoria.meta.meta = m)),
+      ok: () => !!db
+    };
+  })();
+
+  // ================= Estado =================
+  const S = {
+    dias: {},
+    meta: { config: { url: "", clave: "" }, activo: null, ultPlat: "Uber", ultMetodo: "Efectivo", ultMetodoGasto: "Efectivo", ultSync: null, ultError: "" }
+  };
+  function dia(fecha) {
+    if (!S.dias[fecha]) S.dias[fecha] = { fecha: fecha, rev: 0, syncRev: 0, carreras: [], gastos: [], turnos: [] };
+    return S.dias[fecha];
+  }
+  async function guardarDia(d) {
+    d.rev = (d.rev || 0) + 1; S.dias[d.fecha] = d;
+    try { await DB.guardar(JSON.parse(JSON.stringify(d))); } catch (e) { toast("No se pudo guardar en el celular", true); }
+    programarSync(); pintar();
+  }
+  async function guardarMeta() { try { await DB.guardarMeta(JSON.parse(JSON.stringify(S.meta))); } catch (e) {} }
+  const turnoActivo = () => { const a = S.meta.activo; if (!a) return null; const d = S.dias[a.fecha]; return d && d.turnos.find((t) => t.id === a.id) || null; };
+
+  // ================= Cálculos =================
+  function duracionTurno(t) {
+    if (!t.fin) return t.inicioMs ? Math.max(0, (Date.now() - t.inicioMs) / 3.6e6) : 0;
+    const a = minDe(t.inicio), b = minDe(t.fin); return ((b - a + 1440) % 1440) / 60;
+  }
+  function turnoDeHora(d, hora) {
+    const m = minDe(hora);
+    return (d.turnos.find((t) => {
+      const a = minDe(t.inicio), b = t.fin ? minDe(t.fin) : minDe(hhmm(Date.now()));
+      return b >= a ? m >= a && m <= b : m >= a || m <= b;
+    }) || {}).id || null;
+  }
+  function calcular(lista) {
+    const r = { ing: 0, n: 0, gas: 0, horas: 0, km: 0, dias: 0, plat: {}, met: {}, metGas: {}, cats: {}, hIng: new Array(24).fill(0), hHor: new Array(24).fill(0), dsIng: new Array(7).fill(0), dsHor: new Array(7).fill(0) };
+    lista.forEach((d) => {
+      const p = d.fecha.split("-"); const ds = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
+      if (d.carreras.length || d.turnos.length) r.dias++;
+      d.carreras.forEach((c) => {
+        r.ing += c.valor; r.n++; r.plat[c.plataforma] = (r.plat[c.plataforma] || 0) + c.valor;
+        Object.keys(c.pagos || {}).forEach((m) => (r.met[m] = (r.met[m] || 0) + c.pagos[m]));
+        const h = Math.floor(minDe(c.hora) / 60); r.hIng[h] += c.valor; r.dsIng[ds] += c.valor;
+      });
+      d.gastos.forEach((g) => { r.gas += g.valor; r.cats[g.categoria] = (r.cats[g.categoria] || 0) + g.valor; r.metGas[g.metodo] = (r.metGas[g.metodo] || 0) + g.valor; });
+      let kmDia = 0;
+      d.turnos.forEach((t) => {
+        const hs = duracionTurno(t); r.horas += hs; r.dsHor[ds] += hs;
+        if (t.fin) { let m = minDe(t.inicio); const fin = m + Math.round(hs * 60); for (; m < fin; m++) r.hHor[Math.floor((m % 1440) / 60)] += 1 / 60; }
+        if (t.kmDia > kmDia) kmDia = t.kmDia;
+      });
+      r.km += kmDia;
+    });
+    return r;
+  }
+
+  // ================= Navegación =================
+  let vista = "hoy";
+  $$("#nav button").forEach((b) => (b.onclick = () => irA(b.dataset.v)));
+  function irA(v) {
+    vista = v;
+    $$("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+    $$(".view").forEach((s) => s.classList.toggle("on", s.id === "v-" + v));
+    window.scrollTo(0, 0); pintar();
+  }
+  function pintar() {
+    $("#fechaHoy").textContent = new Date().toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+    pintarSync();
+    if (vista === "hoy") pintarHoy();
+    if (vista === "historial") pintarHistorial();
+    if (vista === "resumen") pintarResumen();
+    if (vista === "ajustes") pintarAjustes();
+  }
+
+  // ================= HOY =================
+  let reloj = null;
+  function pintarHoy() {
+    const t = turnoActivo();
+    const fecha = t ? S.meta.activo.fecha : hoyISO();
+    const d = dia(fecha);
+    const r = calcular([d]);
+    const ingTurno = t ? d.carreras.filter((c) => c.turno === t.id).reduce((a, c) => a + c.valor, 0) : 0;
+    const nTurno = t ? d.carreras.filter((c) => c.turno === t.id).length : 0;
+    let html = "";
+    if (t) {
+      html += '<div class="card"><div class="turno"><div class="ico bg-mint"><span class="pulse"></span></div><div style="flex:1">' +
+        '<div class="muted small">Turno en curso desde las <b>' + esc(t.inicio) + "</b></div>" +
+        '<div class="reloj num" id="reloj">0:00:00</div><div class="small"><b>' + money(ingTurno) + "</b> en " + nTurno + " carrera" + (nTurno === 1 ? "" : "s") + "</div></div></div>" +
+        '<div class="grid2" style="margin-top:12px"><button class="btn btn-rose" id="bFin">Finalizar turno</button><button class="btn btn-ghost" id="bEditT">Cambiar inicio</button></div></div>';
+    } else {
+      html += '<div class="card"><div class="turno"><div class="ico bg-sky"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A6EA5" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>' +
+        '<div style="flex:1"><b>Sin turno en curso</b><div class="muted small">Inícialo para contar tus horas y saber cuánto ganas por hora.</div></div></div>' +
+        '<button class="btn btn-mint" id="bIni" style="margin-top:12px">▶ Iniciar turno</button></div>';
+    }
+    html += '<div class="acciones"><button class="btn btn-dark" id="bCarrera">+ Carrera<small>' + esc(S.meta.ultPlat) + " · " + esc(S.meta.ultMetodo) + '</small></button>' +
+      '<button class="btn btn-peach" id="bGasto">+ Gasto<small>gasolina, comida…</small></button></div>';
+    html += '<div class="card"><div class="row"><h2 style="margin:0">' + (fecha === hoyISO() ? "Hoy" : "Turno del " + fechaLarga(fecha)) + '</h2><span class="muted small">' + r.n + " carrera" + (r.n === 1 ? "" : "s") + "</span></div>" +
+      '<div class="row" style="margin:6px 0 12px;align-items:flex-end"><div><div class="muted small">Ingresos</div><div class="big num">' + money(r.ing) + "</div></div>" +
+      '<div style="text-align:right"><div class="muted small">Ingresos − gastos</div><div class="num" style="font-size:20px;font-weight:750;color:' + (r.ing - r.gas < 0 ? "var(--rose-d)" : "var(--mint-d)") + '">' + money(r.ing - r.gas) + "</div></div></div>" +
+      '<div class="grid3"><div class="stat bg-sky"><div class="t">Por hora</div><div class="v num" style="font-size:16px">' + (r.horas >= 0.25 ? money(r.ing / r.horas) : "–") + '</div></div>' +
+      '<div class="stat bg-lav"><div class="t">Horas</div><div class="v num" style="font-size:16px">' + horasTxt(r.horas) + '</div></div>' +
+      '<div class="stat bg-peach"><div class="t">Gastos</div><div class="v num" style="font-size:16px">' + money(r.gas) + "</div></div></div></div>";
+    // dinero por método
+    const met = METODOS.map((m) => ({ m, v: (r.met[m] || 0) - (r.metGas[m] || 0) })).filter((x) => x.v);
+    if (met.length) {
+      html += '<div class="card metodos"><h2>¿Dónde está la plata?</h2>' + met.map((x) =>
+        '<div class="row"><span>' + esc(x.m) + (x.m === "Efectivo" ? ' <span class="muted tiny">(en la mano)</span>' : "") + '</span><b class="num" style="color:' + (x.v < 0 ? "var(--rose-d)" : "inherit") + '">' + money(x.v) + "</b></div>").join("") +
+        (r.gas ? '<div class="muted tiny" style="margin-top:6px">Ya descontados los gastos pagados con cada medio.</div>' : "") + "</div>";
+    }
+    html += '<div class="card"><h2>Registros</h2>' + listaRegistros(d) + "</div>";
+    $("#v-hoy").innerHTML = html;
+    if (t) { $("#bFin").onclick = () => hojaFinTurno(t, fecha); $("#bEditT").onclick = () => hojaTurno(fecha, t); }
+    else $("#bIni").onclick = iniciarTurno;
+    $("#bCarrera").onclick = () => hojaCarrera(null, null);
+    $("#bGasto").onclick = () => hojaGasto(null, null);
+    enlazarLista($("#v-hoy"), fecha);
+    clearInterval(reloj);
+    if (t) {
+      const tick = () => { const s = Math.max(0, Math.floor((Date.now() - t.inicioMs) / 1000)); const el = $("#reloj"); if (el) el.textContent = Math.floor(s / 3600) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60); };
+      tick(); reloj = setInterval(tick, 1000);
+    }
+  }
+
+  function listaRegistros(d, conTurnos) {
+    const items = [];
+    d.carreras.forEach((c) => items.push({ t: "c", h: c.hora, o: c }));
+    d.gastos.forEach((g) => items.push({ t: "g", h: g.hora, o: g }));
+    if (conTurnos) d.turnos.forEach((t) => items.push({ t: "t", h: t.inicio, o: t }));
+    items.sort((a, b) => (b.h || "").localeCompare(a.h || ""));
+    if (!items.length) return '<div class="vacio">Todavía no hay registros.</div>';
+    return items.map((it) => {
+      if (it.t === "c") {
+        const c = it.o, p = plat(c.plataforma);
+        const pagos = Object.keys(c.pagos || {}).map((m) => (Object.keys(c.pagos).length > 1 ? m + " " + money(c.pagos[m]) : m)).join(" + ");
+        return '<button class="item" data-t="c" data-id="' + c.id + '"><span class="dot" style="background:' + p.bg + ";color:" + p.c + '">' + p.s + '</span><span class="mid"><div class="a">' + esc(c.plataforma) +
+          '</div><div class="b">' + esc(c.hora) + " · " + esc(pagos) + '</div></span><span class="der num">' + money(c.valor) + "</span></button>";
+      }
+      if (it.t === "g") {
+        const g = it.o, k = cat(g.categoria);
+        return '<button class="item" data-t="g" data-id="' + g.id + '"><span class="dot" style="background:' + k.bg + '">' + k.e + '</span><span class="mid"><div class="a">' + esc(g.categoria) +
+          '</div><div class="b">' + esc(g.hora) + " · " + esc(g.metodo) + (g.nota ? " · " + esc(g.nota) : "") + '</div></span><span class="der num" style="color:var(--rose-d)">−' + money(g.valor) + "</span></button>";
+      }
+      const t = it.o;
+      return '<button class="item" data-t="t" data-id="' + t.id + '"><span class="dot bg-sky">⏱</span><span class="mid"><div class="a">Turno ' + esc(t.inicio) + " – " + esc(t.fin || "en curso") +
+        '</div><div class="b">' + horasTxt(duracionTurno(t)) + (t.kmDia ? " · carro: " + km1(t.kmDia) + " km del día" : "") + '</div></span><span class="der muted small">editar</span></button>';
+    }).join("");
+  }
+  function enlazarLista(cont, fecha) {
+    $$(".item", cont).forEach((b) => (b.onclick = () => {
+      const d = dia(fecha);
+      if (b.dataset.t === "c") hojaCarrera(d.carreras.find((x) => x.id === b.dataset.id), fecha);
+      else if (b.dataset.t === "g") hojaGasto(d.gastos.find((x) => x.id === b.dataset.id), fecha);
+      else hojaTurno(fecha, d.turnos.find((x) => x.id === b.dataset.id));
+    }));
+  }
+
+  // ================= Turnos =================
+  async function iniciarTurno() {
+    vibrar();
+    const ms = Date.now(), fecha = isoDe(ms), d = dia(fecha);
+    const t = { id: uid(), inicioMs: ms, inicio: hhmm(ms), fin: "", kmDia: null, kmlDia: null };
+    d.turnos.push(t); S.meta.activo = { fecha: fecha, id: t.id };
+    await guardarMeta(); await guardarDia(d);
+    toast("Turno iniciado a las " + t.inicio);
+  }
+
+  function hojaFinTurno(t, fecha) {
+    const d = dia(fecha);
+    const cs = d.carreras.filter((c) => c.turno === t.id);
+    const ing = cs.reduce((a, c) => a + c.valor, 0);
+    const anteriores = d.turnos.filter((x) => x.id !== t.id && x.kmDia);
+    const kmAntes = anteriores.reduce((a, x) => Math.max(a, x.kmDia), 0);
+    abrirHoja('<h3>Finalizar turno</h3>' +
+      '<div class="grid2"><div class="stat bg-mint"><div class="t">Este turno</div><div class="v num">' + money(ing) + '</div><div class="n">' + cs.length + ' carreras</div></div>' +
+      '<div class="stat bg-lav"><div class="t">Duración</div><div class="v num" id="fDur">' + horasTxt(duracionTurno(t)) + '</div><div class="n">' + (duracionTurno(t) >= 0.25 ? money(ing / duracionTurno(t)) + " por hora" : "") + "</div></div></div>" +
+      '<div class="grid2"><div class="field"><label>Inicio</label><input class="input num" type="time" id="fIni" value="' + t.inicio + '"></div>' +
+      '<div class="field"><label>Fin</label><input class="input num" type="time" id="fFin" value="' + hhmm(Date.now()) + '"></div></div>' +
+      '<div class="grid2"><div class="field"><label>Km del día (carro)</label><input class="input num" id="fKm" inputmode="decimal" placeholder="' + (kmAntes ? "más de " + km1(kmAntes) : "0") + '"></div>' +
+      '<div class="field"><label>Km/litro del día</label><input class="input num" id="fKml" inputmode="decimal" placeholder="10,5"></div></div>' +
+      '<div class="muted tiny" style="margin:-2px 2px 10px">Escribe lo que marca el carro desde que empezaste el día' + (kmAntes ? " (en el turno anterior marcaba " + km1(kmAntes) + " km)" : "") + ". Si no lo tienes, déjalo vacío.</div>" +
+      '<button class="btn btn-dark" id="fOk">Guardar y finalizar</button><button class="btn btn-ghost" id="fNo">Volver</button>');
+    $("#fNo").onclick = cerrarHoja;
+    $("#fOk").onclick = async () => {
+      const km = dec($("#fKm").value), kml = dec($("#fKml").value);
+      if (km && kmAntes && km < kmAntes) { toast("Los km del día no pueden ser menos que los del turno anterior (" + km1(kmAntes) + ")", true); return; }
+      t.inicio = $("#fIni").value || t.inicio; t.fin = $("#fFin").value || hhmm(Date.now());
+      t.kmDia = km || null; t.kmlDia = kml || null;
+      S.meta.activo = null; await guardarMeta(); cerrarHoja(); await guardarDia(d);
+      toast("Turno guardado: " + money(ing) + " en " + horasTxt(duracionTurno(t)));
+    };
+  }
+
+  function hojaTurno(fecha, t) {
+    const nuevo = !t; const d = dia(fecha);
+    const activo = t && S.meta.activo && S.meta.activo.id === t.id;
+    abrirHoja('<h3>' + (nuevo ? "Agregar turno" : activo ? "Turno en curso" : "Editar turno") + '<span class="muted small">' + fechaLarga(fecha) + "</span></h3>" +
+      '<div class="grid2"><div class="field"><label>Inicio</label><input class="input num" type="time" id="tIni" value="' + (t ? t.inicio : "") + '"></div>' +
+      (activo ? "" : '<div class="field"><label>Fin</label><input class="input num" type="time" id="tFin" value="' + (t ? t.fin : "") + '"></div>') + "</div>" +
+      (activo ? "" : '<div class="grid2"><div class="field"><label>Km del día (carro)</label><input class="input num" id="tKm" inputmode="decimal" value="' + (t && t.kmDia ? km1(t.kmDia) : "") + '"></div>' +
+      '<div class="field"><label>Km/litro del día</label><input class="input num" id="tKml" inputmode="decimal" value="' + (t && t.kmlDia ? km1(t.kmlDia) : "") + '"></div></div>') +
+      '<button class="btn btn-dark" id="tOk">Guardar</button>' + (nuevo ? "" : '<button class="btn btn-ghost danger" id="tDel">' + (activo ? "Cancelar turno (lo inicié por error)" : "Eliminar turno") + "</button>") +
+      '<button class="btn btn-ghost" id="tNo">Volver</button>');
+    $("#tNo").onclick = cerrarHoja;
+    $("#tOk").onclick = async () => {
+      const ini = $("#tIni").value, fin = activo ? "" : $("#tFin").value;
+      if (!ini || (!activo && !fin)) { toast("Escribe la hora de inicio y la de fin", true); return; }
+      const obj = t || { id: uid(), inicioMs: null };
+      obj.inicio = ini; if (!activo) { obj.fin = fin; obj.kmDia = dec($("#tKm").value) || null; obj.kmlDia = dec($("#tKml").value) || null; }
+      if (activo) { const p = fecha.split("-"); const base = new Date(+p[0], +p[1] - 1, +p[2], +ini.slice(0, 2), +ini.slice(3)); if (base.getTime() > Date.now()) base.setDate(base.getDate() - 1); obj.inicioMs = base.getTime(); }
+      if (nuevo) d.turnos.push(obj);
+      // carreras sin turno que caen en este horario
+      d.carreras.forEach((c) => { if (!c.turno || c.turno === obj.id) c.turno = turnoDeHora(d, c.hora); });
+      cerrarHoja(); await guardarDia(d); toast("Turno guardado");
+    };
+    if (!nuevo) $("#tDel").onclick = async () => {
+      if (!confirmar(activo ? "¿Cancelar el turno en curso?" : "¿Eliminar este turno? Las carreras quedan, solo sin turno.")) return;
+      d.turnos = d.turnos.filter((x) => x.id !== t.id);
+      d.carreras.forEach((c) => { if (c.turno === t.id) c.turno = null; });
+      if (activo) { S.meta.activo = null; await guardarMeta(); }
+      cerrarHoja(); await guardarDia(d); toast(activo ? "Turno cancelado" : "Turno eliminado");
+    };
+  }
+
+  // ================= Carrera =================
+  function hojaCarrera(c, fechaForzada) {
+    const editar = !!c;
+    const t = turnoActivo();
+    const st = {
+      plat: c ? c.plataforma : S.meta.ultPlat,
+      monto: c ? String(c.valor) : "",
+      metodo: c && Object.keys(c.pagos).length === 1 ? Object.keys(c.pagos)[0] : S.meta.ultMetodo,
+      dividir: c ? Object.keys(c.pagos).length > 1 : false,
+      partes: c && Object.keys(c.pagos).length > 1 ? Object.assign({}, c.pagos) : {},
+      hora: c ? c.hora : hhmm(Date.now())
+    };
+    const fecha = c ? fechaForzada : (fechaForzada || (t ? S.meta.activo.fecha : hoyISO()));
+    const horaOrig = c ? c.hora : null;
+    abrirHoja('<h3>' + (editar ? "Editar carrera" : "Nueva carrera") + '<span class="muted small">' + (fecha === hoyISO() ? "hoy" : fechaLarga(fecha)) + "</span></h3>" +
+      '<div class="chips cuatro" id="cPlat">' + PLATAFORMAS.map((p) => '<button class="chip" data-k="' + p.k + '">' + p.k + "</button>").join("") + "</div>" +
+      '<div class="monto"><span class="v num" id="cMonto">$0</span><input type="time" id="cHora" value="' + st.hora + '"></div>' +
+      '<div class="chips tres" id="cMet">' + METODOS.map((m) => '<button class="chip" data-k="' + m + '">' + m + "</button>").join("") + "</div>" +
+      '<div class="toggle" id="cDivT"><span>Dividir pago <span class="muted small">(promo: parte en mano, resto a saldo)</span></span><span class="sw" id="cDivSw"></span></div>' +
+      '<div id="cSplit"></div>' +
+      '<div class="teclado" id="cTec">' + ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "⌫"].map((k) => '<button data-k="' + k + '">' + k + "</button>").join("") + "</div>" +
+      '<button class="btn btn-dark" id="cOk">Guardar</button>' + (editar ? '<button class="btn btn-ghost danger" id="cDel">Eliminar carrera</button>' : "") + '<button class="btn btn-ghost" id="cNo">Cancelar</button>');
+    const total = () => Number(st.monto || 0);
+    function partesValidas() {
+      const metodosDiv = METODOS.filter((m) => m !== "Saldo app");
+      const suma = metodosDiv.reduce((a, m) => a + (st.partes[m] || 0), 0);
+      return { suma, resto: total() - suma };
+    }
+    function pintarC() {
+      $$("#cPlat .chip").forEach((b) => b.classList.toggle("on", b.dataset.k === st.plat));
+      $$("#cMet .chip").forEach((b) => b.classList.toggle("on", !st.dividir && b.dataset.k === st.metodo));
+      $("#cMet").style.display = st.dividir ? "none" : "";
+      $("#cDivSw").classList.toggle("on", st.dividir);
+      $("#cMonto").textContent = money(total());
+      if (st.dividir) {
+        const pv = partesValidas();
+        if (!$("#cSplit").innerHTML) {
+          $("#cSplit").innerHTML = '<div class="split">' + METODOS.filter((m) => m !== "Saldo app").map((m) =>
+            '<div class="row"><span>' + m + '</span><input class="num" inputmode="numeric" data-m="' + m + '" placeholder="$0" value="' + (st.partes[m] ? Number(st.partes[m]).toLocaleString("es-CO") : "") + '"></div>').join("") +
+            '<div class="row"><span><b>Saldo app</b> <span class="muted tiny">(el resto)</span></span><b class="num" id="cResto"></b></div></div>';
+          $$("#cSplit input").forEach((i) => (i.oninput = () => { const n = digits(i.value); i.value = n ? n.toLocaleString("es-CO") : ""; st.partes[i.dataset.m] = n; pintarC(); }));
+        }
+        $("#cResto").textContent = money(pv.resto); $("#cResto").style.color = pv.resto < 0 ? "var(--rose-d)" : "";
+      } else $("#cSplit").innerHTML = "";
+      $("#cOk").textContent = "Guardar " + money(total());
+      $("#cOk").disabled = total() <= 0;
+    }
+    $$("#cPlat .chip").forEach((b) => (b.onclick = () => { st.plat = b.dataset.k; pintarC(); }));
+    $$("#cMet .chip").forEach((b) => (b.onclick = () => { st.metodo = b.dataset.k; pintarC(); }));
+    $("#cDivT").onclick = () => { st.dividir = !st.dividir; pintarC(); };
+    $$("#cTec button").forEach((b) => (b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === "⌫") st.monto = st.monto.slice(0, -1);
+      else if (st.monto.length < 8) st.monto = (st.monto + k).replace(/^0+/, "");
+      pintarC();
+    }));
+    $("#cHora").onchange = (e) => (st.hora = e.target.value || st.hora);
+    $("#cNo").onclick = cerrarHoja;
+    $("#cOk").onclick = async () => {
+      const v = total(); if (v <= 0) return;
+      let pagos = {};
+      if (st.dividir) {
+        const pv = partesValidas();
+        if (pv.resto < 0) { toast("Lo repartido es más que el valor de la carrera", true); return; }
+        METODOS.forEach((m) => { if (m !== "Saldo app" && st.partes[m] > 0) pagos[m] = st.partes[m]; });
+        if (pv.resto > 0) pagos["Saldo app"] = pv.resto;
+      } else pagos[st.metodo] = v;
+      const d = dia(fecha);
+      const obj = c || { id: uid() };
+      obj.plataforma = st.plat; obj.valor = v; obj.pagos = pagos; obj.hora = st.hora; obj.t = obj.t || Date.now();
+      if (!editar) obj.turno = t && S.meta.activo.fecha === fecha ? t.id : turnoDeHora(d, st.hora);
+      else if (obj.hora !== horaOrig) obj.turno = turnoDeHora(d, st.hora) || obj.turno;
+      if (!editar) d.carreras.push(obj);
+      S.meta.ultPlat = st.plat; if (!st.dividir) S.meta.ultMetodo = st.metodo;
+      vibrar(); cerrarHoja(); await guardarMeta(); await guardarDia(d);
+      toast((editar ? "Carrera actualizada: " : "Carrera guardada: ") + money(v));
+    };
+    if (editar) {
+      $("#cDel").onclick = () => borrar(fecha, "carreras", c.id, "Carrera eliminada");
+    }
+    pintarC();
+  }
+
+  async function borrar(fecha, tipo, id, msg) {
+    const d = dia(fecha); const idx = d[tipo].findIndex((x) => x.id === id); if (idx < 0) return;
+    const quitado = d[tipo].splice(idx, 1)[0];
+    cerrarHoja(); await guardarDia(d);
+    toast(msg, false, { txt: "Deshacer", fn: async () => { d[tipo].push(quitado); await guardarDia(d); } });
+  }
+
+  // ================= Gasto =================
+  function hojaGasto(g, fechaForzada) {
+    const editar = !!g;
+    const t = turnoActivo();
+    const fecha = g ? fechaForzada : (fechaForzada || (t ? S.meta.activo.fecha : hoyISO()));
+    const st = { cat: g ? g.categoria : "Gasolina", monto: g ? String(g.valor) : "", metodo: g ? g.metodo : S.meta.ultMetodoGasto, hora: g ? g.hora : hhmm(Date.now()) };
+    abrirHoja('<h3>' + (editar ? "Editar gasto" : "Nuevo gasto") + '<span class="muted small">' + (fecha === hoyISO() ? "hoy" : fechaLarga(fecha)) + "</span></h3>" +
+      '<div class="chips" id="gCat">' + CATEGORIAS.map((k) => '<button class="chip" data-k="' + k.k + '">' + k.e + " " + k.k + "</button>").join("") + "</div>" +
+      '<div class="monto"><span class="v num" id="gMonto">$0</span><input type="time" id="gHora" value="' + st.hora + '"></div>' +
+      '<div class="chips tres" id="gMet">' + METODOS_GASTO.map((m) => '<button class="chip" data-k="' + m + '">' + m + "</button>").join("") + "</div>" +
+      '<div id="gGas" class="grid2" style="margin-top:6px"><div class="field"><label>Valor del galón</label><input class="input num" id="gGal" inputmode="numeric" placeholder="16.190" value="' + (g && g.galon ? Number(g.galon).toLocaleString("es-CO") : "") + '"></div>' +
+      '<div class="field"><label>Km desde la última tanqueada</label><input class="input num" id="gKmD" inputmode="decimal" placeholder="320,5" value="' + (g && g.kmDesde ? km1(g.kmDesde) : "") + '"></div></div>' +
+      '<div class="field"><label>Nota (opcional)</label><input class="input" id="gNota" placeholder="Ej: almuerzo, cambio de aceite…" value="' + esc(g ? g.nota || "" : "") + '"></div>' +
+      '<div class="teclado" id="gTec">' + ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "⌫"].map((k) => '<button data-k="' + k + '">' + k + "</button>").join("") + "</div>" +
+      '<button class="btn btn-dark" id="gOk">Guardar</button>' + (editar ? '<button class="btn btn-ghost danger" id="gDel">Eliminar gasto</button>' : "") + '<button class="btn btn-ghost" id="gNo">Cancelar</button>');
+    const pintarG = () => {
+      $$("#gCat .chip").forEach((b) => b.classList.toggle("on", b.dataset.k === st.cat));
+      $$("#gMet .chip").forEach((b) => b.classList.toggle("on", b.dataset.k === st.metodo));
+      $("#gGas").style.display = st.cat === "Gasolina" ? "" : "none";
+      $("#gMonto").textContent = money(Number(st.monto || 0));
+      $("#gOk").textContent = "Guardar " + money(Number(st.monto || 0)); $("#gOk").disabled = !(Number(st.monto) > 0);
+    };
+    $$("#gCat .chip").forEach((b) => (b.onclick = () => { st.cat = b.dataset.k; pintarG(); }));
+    $$("#gMet .chip").forEach((b) => (b.onclick = () => { st.metodo = b.dataset.k; pintarG(); }));
+    $$("#gTec button").forEach((b) => (b.onclick = () => { const k = b.dataset.k; if (k === "⌫") st.monto = st.monto.slice(0, -1); else if (st.monto.length < 8) st.monto = (st.monto + k).replace(/^0+/, ""); pintarG(); }));
+    $("#gGal").oninput = (e) => { const n = digits(e.target.value); e.target.value = n ? n.toLocaleString("es-CO") : ""; };
+    $("#gHora").onchange = (e) => (st.hora = e.target.value || st.hora);
+    $("#gNo").onclick = cerrarHoja;
+    $("#gOk").onclick = async () => {
+      const v = Number(st.monto || 0); if (v <= 0) return;
+      const d = dia(fecha); const obj = g || { id: uid() };
+      obj.categoria = st.cat; obj.valor = v; obj.metodo = st.metodo; obj.hora = st.hora; obj.nota = $("#gNota").value.trim();
+      obj.galon = st.cat === "Gasolina" ? digits($("#gGal").value) || null : null;
+      obj.kmDesde = st.cat === "Gasolina" ? dec($("#gKmD").value) || null : null;
+      if (!editar) d.gastos.push(obj);
+      S.meta.ultMetodoGasto = st.metodo;
+      vibrar(); cerrarHoja(); await guardarMeta(); await guardarDia(d);
+      toast((editar ? "Gasto actualizado: " : "Gasto guardado: ") + money(v));
+    };
+    if (editar) $("#gDel").onclick = () => borrar(fecha, "gastos", g.id, "Gasto eliminado");
+    pintarG();
+  }
+
+  // ================= DÍAS (historial) =================
+  function pintarHistorial() {
+    const lista = Object.values(S.dias).filter((d) => d.carreras.length || d.gastos.length || d.turnos.length).sort((a, b) => b.fecha.localeCompare(a.fecha));
+    let html = '<div class="card"><div class="row"><h2 style="margin:0">Tus días</h2><button class="btn-ghost small" id="hNuevo" style="min-height:36px">+ Otro día</button></div>';
+    if (!lista.length) html += '<div class="vacio">Aquí vas a ver cada día que trabajes.</div>';
+    html += lista.map((d) => {
+      const r = calcular([d]); const pend = (d.rev || 0) > (d.syncRev || 0);
+      return '<button class="item" data-f="' + d.fecha + '"><span class="dot bg-sky" style="flex-direction:column;font-size:11px;line-height:1.05">' + d.fecha.slice(8) + "<span style=\"font-weight:600\">" + ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][+d.fecha.slice(5, 7) - 1] + "</span></span>" +
+        '<span class="mid"><div class="a" style="text-transform:capitalize">' + fechaLarga(d.fecha) + '</div><div class="b">' + r.n + " carreras · " + horasTxt(r.horas) + (r.gas ? " · gastos " + money(r.gas) : "") +
+        (d.syncError ? ' · <span style="color:var(--rose-d)">no subió</span>' : pend ? " · pendiente" : "") + '</div></span><span class="der num">' + money(r.ing) + "</span></button>";
+    }).join("");
+    $("#v-historial").innerHTML = html + "</div>";
+    $$("#v-historial .item").forEach((b) => (b.onclick = () => hojaDia(b.dataset.f)));
+    $("#hNuevo").onclick = () => {
+      abrirHoja('<h3>Registrar otro día</h3><div class="field"><label>Fecha</label><input class="input" type="date" id="nF" value="' + hoyISO() + '"></div><button class="btn btn-dark" id="nOk">Abrir día</button><button class="btn btn-ghost" id="nNo">Volver</button>');
+      $("#nNo").onclick = cerrarHoja; $("#nOk").onclick = () => { const f = $("#nF").value; if (f) hojaDia(f); };
+    };
+  }
+
+  function hojaDia(fecha) {
+    const d = dia(fecha); const r = calcular([d]);
+    abrirHoja('<h3 style="text-transform:capitalize">' + fechaLarga(fecha) + '<span class="muted small">' + r.n + " carreras</span></h3>" +
+      '<div class="grid3"><div class="stat bg-mint"><div class="t">Ingresos</div><div class="v num" style="font-size:16px">' + money(r.ing) + '</div></div>' +
+      '<div class="stat bg-lav"><div class="t">Horas</div><div class="v num" style="font-size:16px">' + horasTxt(r.horas) + '</div></div>' +
+      '<div class="stat bg-peach"><div class="t">Gastos</div><div class="v num" style="font-size:16px">' + money(r.gas) + "</div></div></div>" +
+      (d.syncError ? '<div class="aviso rosa">No subió a la hoja: ' + esc(d.syncError) + "</div>" : "") +
+      '<div class="grid3" style="margin:12px 0"><button class="btn btn-dark" id="dC" style="font-size:15px">+ Carrera</button><button class="btn btn-peach" id="dG" style="font-size:15px">+ Gasto</button><button class="btn btn-sky" id="dT" style="font-size:15px">+ Turno</button></div>' +
+      '<div class="card" style="margin:0" id="dLista">' + listaRegistros(d, true) + "</div>" +
+      '<button class="btn btn-ghost" id="dNo">Cerrar</button>');
+    $("#dC").onclick = () => hojaCarrera(null, fecha);
+    $("#dG").onclick = () => hojaGasto(null, fecha);
+    $("#dT").onclick = () => hojaTurno(fecha, null);
+    $("#dNo").onclick = cerrarHoja;
+    enlazarLista($("#dLista"), fecha);
+  }
+
+  // ================= RESUMEN =================
+  const R = { modo: "semana", desplaz: 0 };
+  function rango() {
+    const h = new Date(); h.setHours(0, 0, 0, 0);
+    if (R.modo === "semana") {
+      const lunes = new Date(h); lunes.setDate(h.getDate() - ((h.getDay() + 6) % 7) + 7 * R.desplaz);
+      const dom = new Date(lunes); dom.setDate(lunes.getDate() + 6);
+      return { a: isoDe(lunes.getTime()), b: isoDe(dom.getTime()), txt: lunes.toLocaleDateString("es-CO", { day: "numeric", month: "short" }) + " – " + dom.toLocaleDateString("es-CO", { day: "numeric", month: "short" }) };
+    }
+    const ini = new Date(h.getFullYear(), h.getMonth() + R.desplaz, 1), fin = new Date(h.getFullYear(), h.getMonth() + R.desplaz + 1, 0);
+    return { a: isoDe(ini.getTime()), b: isoDe(fin.getTime()), txt: ini.toLocaleDateString("es-CO", { month: "long", year: "numeric" }) };
+  }
+  function barras(obj, orden, fmt) {
+    const claves = (orden || Object.keys(obj)).filter((k) => obj[k]);
+    if (!claves.length) return '<div class="vacio">Sin datos</div>';
+    const max = Math.max.apply(null, claves.map((k) => obj[k])) || 1;
+    return claves.map((k) => '<div class="bar-row"><span>' + esc(k) + '</span><div class="bar"><i style="width:' + (obj[k] / max * 100) + '%"></i></div><span class="num" style="text-align:right">' + (fmt || money)(obj[k]) + "</span></div>").join("");
+  }
+  function pintarResumen() {
+    const rg = rango();
+    const lista = Object.values(S.dias).filter((d) => d.fecha >= rg.a && d.fecha <= rg.b);
+    const r = calcular(lista);
+    let html = '<div class="seg" style="margin-top:12px"><button data-m="semana" class="' + (R.modo === "semana" ? "on" : "") + '">Semana</button><button data-m="mes" class="' + (R.modo === "mes" ? "on" : "") + '">Mes</button></div>' +
+      '<div class="periodo"><button id="rAnt">‹</button><b>' + esc(rg.txt) + '</b><button id="rSig"' + (R.desplaz >= 0 ? ' style="visibility:hidden"' : "") + ">›</button></div>";
+    html += '<div class="card"><div class="muted small">Ingresos</div><div class="big num">' + money(r.ing) + '</div><div class="muted small" style="margin-bottom:12px">' + r.n + " carreras en " + r.dias + " día" + (r.dias === 1 ? "" : "s") + "</div>" +
+      '<div class="grid2"><div class="stat bg-sky"><div class="t">Por hora</div><div class="v num">' + (r.horas >= 0.25 ? money(r.ing / r.horas) : "–") + '</div><div class="n">' + horasTxt(r.horas) + " manejadas</div></div>" +
+      '<div class="stat bg-lav"><div class="t">Por carrera</div><div class="v num">' + (r.n ? money(r.ing / r.n) : "–") + '</div><div class="n">' + (r.horas >= 0.25 ? km1(r.n / r.horas) + " carreras por hora" : "promedio") + "</div></div>" +
+      '<div class="stat bg-peach"><div class="t">Gastos</div><div class="v num">' + money(r.gas) + '</div><div class="n">' + (r.ing ? Math.round(r.gas / r.ing * 100) + "% de lo producido" : "") + "</div></div>" +
+      '<div class="stat bg-mint"><div class="t">Ingresos − gastos</div><div class="v num">' + money(r.ing - r.gas) + '</div><div class="n">' + (r.km ? km1(r.km) + " km" : "por día: " + (r.dias ? money((r.ing - r.gas) / r.dias) : "–")) + "</div></div></div>" +
+      '<div class="muted tiny" style="margin-top:10px">La utilidad completa (gasolina por km y ahorro) la sigues viendo en la hoja.</div></div>';
+    html += '<div class="card"><h2>Por plataforma</h2>' + barras(r.plat, PLATAFORMAS.map((p) => p.k)) + "</div>";
+    html += '<div class="card"><h2>Cómo te pagaron</h2>' + barras(r.met, METODOS) + "</div>";
+    html += '<div class="card"><h2>Gastos</h2>' + barras(r.cats, CATEGORIAS.map((c) => c.k)) + "</div>";
+    // mejores horas
+    const horas = []; for (let h = 0; h < 24; h++) if (r.hHor[h] >= 0.5) horas.push({ h, v: r.hIng[h] / r.hHor[h] });
+    if (horas.length && horas.some((x) => x.v > 0)) {
+      const top = horas.slice().sort((a, b) => b.v - a.v).slice(0, 3).map((x) => x.h); const max = Math.max.apply(null, horas.map((x) => x.v));
+      html += '<div class="card"><h2>Ingreso por hora del día</h2><div class="muted small" style="margin-bottom:6px">En verde tus 3 mejores horas.</div>' + horas.map((x) =>
+        '<div class="bar-row' + (top.indexOf(x.h) >= 0 ? " top" : "") + '"><span class="num">' + pad(x.h) + ":00–" + pad((x.h + 1) % 24) + ':00</span><div class="bar"><i style="width:' + (x.v / max * 100) + '%"></i></div><span class="num" style="text-align:right">' + money(x.v) + "</span></div>").join("") + "</div>";
+    }
+    const ds = {}; [1, 2, 3, 4, 5, 6, 0].forEach((i) => { if (r.dsHor[i] >= 0.5) ds[DIAS[i]] = r.dsIng[i] / r.dsHor[i]; });
+    if (Object.keys(ds).length > 1) html += '<div class="card"><h2>Ingreso por hora según el día</h2>' + barras(ds, [1, 2, 3, 4, 5, 6, 0].map((i) => DIAS[i])) + "</div>";
+    $("#v-resumen").innerHTML = html;
+    $$("#v-resumen .seg button").forEach((b) => (b.onclick = () => { R.modo = b.dataset.m; R.desplaz = 0; pintarResumen(); }));
+    $("#rAnt").onclick = () => { R.desplaz--; pintarResumen(); };
+    $("#rSig").onclick = () => { if (R.desplaz < 0) { R.desplaz++; pintarResumen(); } };
+  }
+
+  // ================= AJUSTES =================
+  function pendientes() { return Object.values(S.dias).filter((d) => (d.rev || 0) > (d.syncRev || 0)); }
+  function pintarAjustes() {
+    const c = S.meta.config; const pend = pendientes().length;
+    const instalada = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    let html = "";
+    if (!instalada) html += '<div class="aviso">Instálala para usarla sin internet: en Android, Chrome ⋮ → <b>Instalar app</b> o <b>Agregar a pantalla principal</b>. En iPhone, Safari → Compartir → <b>Agregar a pantalla de inicio</b>.</div>';
+    html += '<div class="card"><h2>Sincronizar con la hoja de UBER</h2>' +
+      '<div class="muted small">Cuando hay señal, la app sube sola lo que registras. Sin señal sigue funcionando normal.</div>' +
+      '<div class="field"><label>URL de la hoja (Apps Script)</label><input class="input" id="aUrl" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(c.url) + '"></div>' +
+      '<div class="field"><label>Clave</label><input class="input" id="aClave" placeholder="La clave que está en el script" value="' + esc(c.clave) + '"></div>' +
+      '<div class="grid2"><button class="btn btn-sky" id="aProbar">Probar</button><button class="btn btn-dark" id="aSync">Subir ahora</button></div>' +
+      '<div class="small" style="margin-top:10px">' + (pend ? "<b>" + pend + " día" + (pend === 1 ? "" : "s") + "</b> por subir." : "Todo está subido.") +
+      (S.meta.ultSync ? ' <span class="muted">Última vez: ' + new Date(S.meta.ultSync).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "</span>" : "") + "</div>" +
+      (S.meta.ultError ? '<div class="aviso rosa">' + esc(S.meta.ultError) + "</div>" : "") + "</div>";
+    html += '<div class="card"><h2>Copia de seguridad</h2><div class="muted small" style="margin-bottom:10px">Tus datos viven en este celular. Descarga una copia de vez en cuando, sobre todo si no usas la hoja.</div>' +
+      '<div class="grid2"><button class="btn btn-sky" id="aExp">Descargar copia</button><button class="btn btn-sky" id="aCsv">Descargar Excel (CSV)</button></div>' +
+      '<label class="btn btn-ghost" style="margin-top:6px">Restaurar desde una copia<input type="file" id="aImp" accept=".json,application/json" style="display:none"></label></div>';
+    html += '<div class="card"><h2>Este celular</h2><div class="small" id="aAlm">' + (DB.ok() ? "Guardando en el celular." : "<b style=\"color:var(--rose-d)\">Este navegador no deja guardar datos (¿modo incógnito?).</b>") + "</div>" +
+      '<div class="muted tiny" style="margin-top:8px">Mis Carreras · versión 1</div></div>';
+    $("#v-ajustes").innerHTML = html;
+    const leerCfg = () => { S.meta.config = { url: $("#aUrl").value.trim(), clave: $("#aClave").value.trim() }; guardarMeta(); pintarSync(); };
+    $("#aUrl").onchange = leerCfg; $("#aClave").onchange = leerCfg;
+    $("#aProbar").onclick = async () => {
+      leerCfg();
+      if (!S.meta.config.url) { toast("Pega primero la URL", true); return; }
+      try { const r = await enviar({ accion: "ping" }); toast(r.ok ? "¡Conectado con la hoja!" : r.error, !r.ok); }
+      catch (e) { toast(navigator.onLine ? "No respondió la hoja. Revisa la URL." : "Sin internet ahora mismo", true); }
+    };
+    $("#aSync").onclick = () => { leerCfg(); sincronizar(true); };
+    $("#aExp").onclick = exportar; $("#aCsv").onclick = exportarCSV;
+    $("#aImp").onchange = importar;
+    if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then((p) => { if (p) $("#aAlm") && ($("#aAlm").innerHTML += " El celular no los borrará para liberar espacio."); });
+  }
+
+  function descargar(nombre, texto, tipo) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texto], { type: tipo })); a.download = nombre;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function exportar() { descargar("mis-carreras-" + hoyISO() + ".json", JSON.stringify({ app: "mis-carreras", v: 1, dias: S.dias, meta: { ultPlat: S.meta.ultPlat } }), "application/json"); }
+  function exportarCSV() {
+    const filas = [["Fecha", "Hora", "Tipo", "Plataforma/Categoría", "Valor"].concat(METODOS).concat(["Nota"])];
+    Object.values(S.dias).sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach((d) => {
+      d.carreras.forEach((c) => filas.push([d.fecha, c.hora, "Carrera", c.plataforma, c.valor].concat(METODOS.map((m) => c.pagos[m] || "")).concat([""])));
+      d.gastos.forEach((g) => filas.push([d.fecha, g.hora, "Gasto", g.categoria, g.valor].concat(METODOS.map((m) => (m === g.metodo ? g.valor : ""))).concat([g.nota || ""])));
+    });
+    descargar("mis-carreras-" + hoyISO() + ".csv", "﻿" + filas.map((f) => f.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"), "text/csv");
+  }
+  async function importar(ev) {
+    const f = ev.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (data.app !== "mis-carreras" || !data.dias) throw new Error();
+      let n = 0;
+      for (const k of Object.keys(data.dias)) {
+        const imp = data.dias[k], d = dia(k);
+        ["carreras", "gastos", "turnos"].forEach((t) => (imp[t] || []).forEach((x) => { if (!d[t].some((y) => y.id === x.id)) { d[t].push(x); n++; } }));
+        await guardarDia(d);
+      }
+      toast(n ? "Restaurados " + n + " registros" : "No había nada nuevo en la copia");
+    } catch (e) { toast("Ese archivo no es una copia de Mis Carreras", true); }
+  }
+
+  // ================= Sincronización =================
+  let syncT = null, sincronizando = false;
+  function programarSync() { clearTimeout(syncT); syncT = setTimeout(() => sincronizar(false), 2500); }
+  async function enviar(cuerpo) {
+    const c = S.meta.config;
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const to = setTimeout(() => ctl && ctl.abort(), 45000);
+    try {
+      const resp = await fetch(c.url, { method: "POST", body: JSON.stringify(Object.assign({ clave: c.clave }, cuerpo)), headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow", signal: ctl ? ctl.signal : undefined });
+      return await resp.json();
+    } finally { clearTimeout(to); }
+  }
+  async function sincronizar(manual) {
+    const c = S.meta.config;
+    if (!c.url || !c.clave) { if (manual) toast("Primero pega la URL y la clave de la hoja", true); return; }
+    if (!navigator.onLine) { if (manual) toast("Sin internet: se sube cuando vuelva la señal"); pintarSync(); return; }
+    if (sincronizando) return;
+    const pend = pendientes().sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 15);
+    if (!pend.length) { if (manual) toast("Todo está subido"); return; }
+    sincronizando = true; pintarSync();
+    try {
+      const enviados = pend.map((d) => ({ fecha: d.fecha, rev: d.rev,
+        carreras: d.carreras.map((x) => ({ id: x.id, hora: x.hora, plataforma: x.plataforma, valor: x.valor, pagos: x.pagos, turno: x.turno })),
+        gastos: d.gastos.map((x) => ({ id: x.id, hora: x.hora, categoria: x.categoria, valor: x.valor, metodo: x.metodo, galon: x.galon, kmDesde: x.kmDesde, nota: x.nota })),
+        turnos: d.turnos.map((x) => ({ id: x.id, inicio: x.inicio, fin: x.fin, kmDia: x.kmDia, kmlDia: x.kmlDia })) }));
+      const r = await enviar({ accion: "sync", dias: enviados });
+      if (!r.ok) throw new Error(r.error || "La hoja no aceptó los datos");
+      let errores = 0;
+      for (const res of r.dias || []) {
+        const d = S.dias[res.fecha]; if (!d) continue;
+        if (res.ok) { d.syncRev = Math.max(d.syncRev || 0, res.rev); d.syncError = ""; }
+        else { d.syncError = res.error; errores++; }
+        try { await DB.guardar(JSON.parse(JSON.stringify(d))); } catch (e) {}
+      }
+      S.meta.ultSync = Date.now(); S.meta.ultError = errores ? "Algunos días no subieron. Ábrelos en Días para ver por qué." : "";
+      await guardarMeta();
+      if (manual) toast(errores ? "Subido, pero " + errores + " día(s) con problema" : "Subido a la hoja", !!errores);
+      sincronizando = false;
+      if (!errores && pendientes().length) setTimeout(() => sincronizar(false), 500);
+    } catch (e) {
+      S.meta.ultError = e && e.name === "AbortError" ? "La hoja tardó mucho en responder. Se reintenta solo." : (e && e.message && !/fetch|network|Load failed/i.test(e.message) ? e.message : "No se pudo conectar. Se reintenta solo cuando haya señal.");
+      await guardarMeta(); if (manual) toast(S.meta.ultError, true);
+    } finally { sincronizando = false; pintar(); }
+  }
+  function pintarSync() {
+    const p = $("#syncPill"); const c = S.meta.config; const n = pendientes().length;
+    let txt, bg, col;
+    if (!c.url) { txt = "Solo en el celular"; bg = "#EDEAE3"; col = "#6B7280"; }
+    else if (sincronizando) { txt = "Subiendo…"; bg = "var(--sky)"; col = "var(--sky-d)"; }
+    else if (!navigator.onLine) { txt = n ? "Sin señal · " + n + " por subir" : "Sin señal"; bg = "var(--butter)"; col = "var(--butter-d)"; }
+    else if (n) { txt = n + " por subir"; bg = "var(--butter)"; col = "var(--butter-d)"; }
+    else { txt = "En la hoja ✓"; bg = "var(--mint)"; col = "var(--mint-d)"; }
+    p.style.background = bg; p.style.color = col; p.innerHTML = "<i></i>" + esc(txt);
+    p.onclick = () => (c.url ? sincronizar(true) : irA("ajustes"));
+  }
+
+  // ================= Hoja inferior =================
+  function abrirHoja(html) {
+    $("#hojaIn").innerHTML = '<div class="grab"></div>' + html;
+    $("#velo").classList.add("on"); $("#hoja").classList.add("on"); $("#hoja").scrollTop = 0;
+  }
+  function cerrarHoja() { $("#velo").classList.remove("on"); $("#hoja").classList.remove("on"); }
+  $("#velo").onclick = cerrarHoja;
+  function confirmar(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
+
+  // ================= Arranque =================
+  async function iniciar() {
+    await DB.abrir();
+    try { const m = await DB.meta(); if (m) S.meta = Object.assign(S.meta, m); } catch (e) {}
+    try { (await DB.todos()).forEach((d) => (S.dias[d.fecha] = d)); } catch (e) {}
+    pintar();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+    window.addEventListener("online", () => { pintar(); sincronizar(false); });
+    window.addEventListener("offline", pintarSync);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { pintar(); sincronizar(false); } });
+    setInterval(() => { if (!document.hidden) sincronizar(false); }, 90000);
+    sincronizar(false);
+  }
+  iniciar();
+})();
+</script>
+</body>
+</html>
