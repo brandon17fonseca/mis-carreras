@@ -868,7 +868,9 @@
   }
 
   // ================= AJUSTES =================
-  function pendientes() { return Object.values(S.dias).filter((d) => (d.rev || 0) > (d.syncRev || 0)); }
+  // Un día vacío que nunca se subió no tiene nada que mandar (no se muestra como pendiente)
+  const vacio = (d) => !d.carreras.length && !d.gastos.length && !d.turnos.length && !(d.movs || []).length;
+  function pendientes() { return Object.values(S.dias).filter((d) => (d.rev || 0) > (d.syncRev || 0) && !(vacio(d) && !(d.syncRev > 0))); }
   function pintarAjustes() {
     const c = S.meta.config; const pend = pendientes().length;
     const instalada = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
