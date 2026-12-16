@@ -1,5 +1,5 @@
 // Mis Carreras — guarda la app en el celular para que abra sin internet.
-const CACHE = "mis-carreras-v1";
+const CACHE = "mis-carreras-v2";
 const ARCHIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {

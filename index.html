@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F6F4EF">
+<meta name="theme-color" content="#121419">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,11 +14,12 @@
 <title>Mis Carreras</title>
 <style>
   :root{
-    --bg:#F6F4EF; --card:#FFFFFF; --ink:#2B3140; --soft:#6B7280; --line:#ECE8E1; --field:#FBFAF7;
-    --mint:#CFEBDD; --mint-d:#2F7D5B; --rose:#F7D4D9; --rose-d:#A4404F;
-    --sky:#D6E5F7; --sky-d:#3A6EA5; --lav:#E1DCF6; --lav-d:#5B4FA0;
-    --peach:#FBE3CD; --peach-d:#A8622A; --butter:#FAF0C8; --butter-d:#8A6D12; --lime:#DDEFCB; --lime-d:#4F7A23;
-    --r:20px; --shadow:0 1px 2px rgba(43,49,64,.05),0 6px 18px rgba(43,49,64,.06);
+    color-scheme:dark;
+    --bg:#121419; --card:#1C1F26; --card2:#262A33; --ink:#ECEEF2; --soft:#9AA1AD; --line:#2C303A; --field:#171A20;
+    --mint:#1E3A2D; --mint-d:#7FD3A8; --rose:#3E2229; --rose-d:#F29AA8;
+    --sky:#1E2D41; --sky-d:#8DB8EC; --lav:#2B2742; --lav-d:#B9AEF2;
+    --peach:#3D2C1E; --peach-d:#F2B987; --butter:#39321D; --butter-d:#EDD27A; --lime:#26351B; --lime-d:#B5DB8C;
+    --r:20px; --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.25);
     --top:env(safe-area-inset-top); --bot:env(safe-area-inset-bottom);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -29,7 +30,7 @@
   button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
   input,select{font:inherit;color:var(--ink)}
   .num{font-variant-numeric:tabular-nums}
-  header{position:sticky;top:0;z-index:5;background:rgba(246,244,239,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  header{position:sticky;top:0;z-index:5;background:rgba(18,20,25,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     padding:calc(12px + var(--top)) 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
   header h1{margin:0;font-size:21px;letter-spacing:-.3px}
   header .sub{color:var(--soft);font-size:13px;text-transform:capitalize}
@@ -59,7 +60,7 @@
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,125,91,.45)}70%{box-shadow:0 0 0 9px rgba(47,125,91,0)}100%{box-shadow:0 0 0 0 rgba(47,125,91,0)}}
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:16px;padding:14px 16px;font-size:17px;font-weight:720;min-height:54px}
   .btn:active{transform:scale(.98)}
-  .btn-dark{background:var(--ink);color:#fff}.btn-dark:disabled{opacity:.45}
+  .btn-dark{background:var(--ink);color:#121419}.btn-dark:disabled{opacity:.45}
   .btn-mint{background:var(--mint);color:var(--mint-d)}.btn-rose{background:var(--rose);color:var(--rose-d)}
   .btn-sky{background:var(--sky);color:var(--sky-d)}.btn-peach{background:var(--peach);color:var(--peach-d)}
   .btn-ghost{color:var(--sky-d);font-weight:650;min-height:44px;padding:8px}
@@ -78,59 +79,59 @@
   .item .der{text-align:right;font-weight:750}
   .vacio{color:var(--soft);text-align:center;padding:18px 0;font-size:15px}
   .bar-row{display:grid;grid-template-columns:96px 1fr 92px;align-items:center;gap:8px;padding:5px 0;font-size:14px}
-  .bar{height:12px;border-radius:6px;background:#EFECE6;overflow:hidden}
-  .bar i{display:block;height:100%;border-radius:6px;background:var(--sky-d);opacity:.55}
-  .bar-row.top .bar i{background:var(--mint-d);opacity:.75}
+  .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:6px;background:var(--sky-d);opacity:.8}
+  .bar-row.top .bar i{background:var(--mint-d);opacity:.95}
   .metodos .row{padding:8px 0;border-bottom:1px solid var(--line)} .metodos .row:last-child{border-bottom:0}
-  .seg{display:flex;background:#EDEAE3;border-radius:14px;padding:4px;gap:4px}
+  .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}
   .seg button{flex:1;border-radius:11px;padding:10px;font-weight:650;color:var(--soft)}
-  .seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .seg button.on{background:var(--card2);color:var(--ink);box-shadow:var(--shadow)}
   .periodo{display:flex;align-items:center;justify-content:space-between;margin:12px 0 0}
-  .periodo button{width:44px;height:44px;border-radius:12px;background:#EDEAE3;font-size:20px;font-weight:700}
+  .periodo button{width:44px;height:44px;border-radius:12px;background:var(--card);font-size:20px;font-weight:700}
   .periodo b{font-size:16px;text-transform:capitalize}
 
   /* Hoja inferior */
-  .velo{position:fixed;inset:0;background:rgba(43,49,64,.38);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+  .velo{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
   .velo.on{opacity:1;pointer-events:auto}
   .hoja{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-radius:24px 24px 0 0;max-height:94vh;overflow:auto;
     -webkit-overflow-scrolling:touch;padding:8px 16px calc(16px + var(--bot));transform:translateY(105%);transition:transform .22s ease;visibility:hidden}
   .hoja.on{transform:none;visibility:visible}
   .hoja .in{max-width:560px;margin:0 auto}
-  .grab{width:44px;height:5px;border-radius:3px;background:#D8D3CA;margin:4px auto 10px}
+  .grab{width:44px;height:5px;border-radius:3px;background:#3A3F4B;margin:4px auto 10px}
   .hoja h3{margin:2px 0 10px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chip{border-radius:12px;padding:10px 13px;font-weight:650;background:#EDEAE3;color:var(--soft);min-height:44px}
-  .chip.on{background:var(--ink);color:#fff}
+  .chip{border-radius:12px;padding:10px 13px;font-weight:650;background:var(--card);color:var(--soft);min-height:44px}
+  .chip.on{background:var(--ink);color:#121419}
   .chips.cuatro{display:grid;grid-template-columns:repeat(4,1fr)} .chips.tres{display:grid;grid-template-columns:repeat(3,1fr)}
   .chips.cuatro .chip,.chips.tres .chip{padding:10px 4px;text-align:center}
-  .monto{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:18px;padding:10px 16px;margin:12px 0;box-shadow:var(--shadow)}
+  .monto{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:18px;padding:10px 16px;margin:12px 0;box-shadow:var(--shadow)}
   .monto .v{font-size:38px;font-weight:800;letter-spacing:-1px}
   .monto input[type=time]{border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:6px 8px;font-size:15px;min-width:118px;max-width:130px}
   .teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-  .teclado button{height:54px;border-radius:14px;background:#fff;font-size:24px;font-weight:650;box-shadow:0 1px 2px rgba(43,49,64,.08)}
-  .teclado button:active{background:#EDEAE3}
+  .teclado button{height:54px;border-radius:14px;background:var(--card2);font-size:24px;font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .teclado button:active{background:var(--line)}
   .field{margin:10px 0}
   .field label{display:block;font-size:12px;font-weight:700;color:var(--soft);margin:0 0 5px 2px;text-transform:uppercase;letter-spacing:.4px}
   .input{width:100%;background:var(--field);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px;outline:none;-webkit-appearance:none;appearance:none;min-height:50px}
-  .input:focus{border-color:#B9C9E8;background:#fff}
-  .split{background:#fff;border-radius:16px;padding:6px 14px;margin:8px 0}
+  .input:focus{border-color:var(--sky-d);background:var(--card)}
+  .split{background:var(--card);border-radius:16px;padding:6px 14px;margin:8px 0}
   .split .row{padding:6px 0;border-bottom:1px solid var(--line)} .split .row:last-child{border-bottom:0}
   .split input{width:130px;text-align:right;border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:8px 10px;font-size:16px}
   .aviso{background:var(--butter);color:var(--butter-d);border-radius:14px;padding:11px 13px;font-size:14px;font-weight:600;margin:10px 0}
   .aviso.rosa{background:var(--rose);color:var(--rose-d)}
   .toggle{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;font-weight:650}
-  .sw{width:50px;height:30px;border-radius:15px;background:#D8D3CA;position:relative;transition:background .15s;flex:0 0 50px}
+  .sw{width:50px;height:30px;border-radius:15px;background:#3A3F4B;position:relative;transition:background .15s;flex:0 0 50px}
   .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
   .sw.on{background:var(--mint-d)} .sw.on::after{left:23px}
 
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + var(--bot))}
-  nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;font-size:12px;font-weight:650;color:#9AA0AA}
-  nav svg{width:24px;height:24px} nav button.on{color:var(--ink)} nav button.on svg{background:var(--sky);border-radius:10px;padding:2px;width:42px}
-  .toast{position:fixed;left:50%;bottom:calc(88px + var(--bot));transform:translate(-50%,30px);opacity:0;z-index:40;background:var(--ink);color:#fff;
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(28,31,38,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + var(--bot))}
+  nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;font-size:11px;font-weight:650;color:#7D8492}
+  nav svg{width:24px;height:24px} nav button.on{color:var(--ink)} nav button.on svg{background:var(--sky);border-radius:10px;padding:2px;width:40px}
+  .toast{position:fixed;left:50%;bottom:calc(88px + var(--bot));transform:translate(-50%,30px);opacity:0;z-index:40;background:var(--ink);color:#121419;
     padding:12px 16px;border-radius:14px;font-weight:600;font-size:15px;max-width:92vw;transition:all .22s ease;pointer-events:none;text-align:center}
-  .toast.on{transform:translate(-50%,0);opacity:1} .toast.err{background:var(--rose-d)}
-  .toast button{color:#fff;text-decoration:underline;font-weight:700;margin-left:8px;pointer-events:auto}
+  .toast.on{transform:translate(-50%,0);opacity:1} .toast.err{background:var(--rose-d);color:#121419}
+  .toast button{color:#121419;text-decoration:underline;font-weight:700;margin-left:8px;pointer-events:auto}
 </style>
 </head>
 <body>
@@ -141,6 +142,7 @@
 
 <main>
   <section class="view on" id="v-hoy"></section>
+  <section class="view" id="v-cuentas"></section>
   <section class="view" id="v-historial"></section>
   <section class="view" id="v-resumen"></section>
   <section class="view" id="v-ajustes"></section>
@@ -151,6 +153,7 @@
 
 <nav id="nav">
   <button class="on" data-v="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Hoy</button>
+  <button data-v="cuentas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10.5h19M16 15h2.5"/><path d="M6 6V4.5h12V6"/></svg>Cuentas</button>
   <button data-v="historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg>Días</button>
   <button data-v="resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumen</button>
   <button data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
@@ -162,17 +165,18 @@
   "use strict";
   // ================= Constantes =================
   const PLATAFORMAS = [
-    { k: "Uber", c: "#2B3140", bg: "#E4E6EA", s: "U" },
-    { k: "Didi", c: "#A8622A", bg: "#FBE3CD", s: "D" },
-    { k: "InDriver", c: "#4F7A23", bg: "#DDEFCB", s: "iD" },
-    { k: "Particular", c: "#5B4FA0", bg: "#E1DCF6", s: "P" }
+    { k: "Uber", c: "#ECEEF2", bg: "#2E333E", s: "U", metodos: ["Efectivo", "Nequi", "Daviplata", "Llave", "Cuenta Uber"] },
+    { k: "Didi", c: "#F2B987", bg: "#3D2C1E", s: "D", metodos: ["Efectivo", "Nequi", "Daviplata", "Llave", "Cuenta Didi"] },
+    { k: "InDriver", c: "#B5DB8C", bg: "#26351B", s: "iD", metodos: ["Efectivo", "Nequi", "Daviplata"] },
+    { k: "Particular", c: "#B9AEF2", bg: "#2B2742", s: "P", metodos: ["Efectivo", "Nequi", "Daviplata", "Llave"] }
   ];
-  const METODOS = ["Efectivo", "Nequi", "Daviplata", "Tarjeta", "Llave", "Saldo app"];
-  const METODOS_GASTO = ["Efectivo", "Nequi", "Daviplata", "Tarjeta", "Llave"];
+  const CUENTAS = ["Efectivo", "Nequi", "Daviplata", "Llave", "Cuenta Uber", "Cuenta Didi"];
+  const METODOS = CUENTAS;
+  const METODOS_GASTO = ["Efectivo", "Nequi", "Daviplata", "Llave"];
   const CATEGORIAS = [
-    { k: "Gasolina", e: "⛽", bg: "#FBE3CD" }, { k: "Comida", e: "🍽️", bg: "#FAF0C8" }, { k: "Lavada", e: "🫧", bg: "#D6E5F7" },
-    { k: "Peaje", e: "🛣️", bg: "#E1DCF6" }, { k: "Parqueadero", e: "🅿️", bg: "#D6E5F7" }, { k: "Mantenimiento", e: "🔧", bg: "#F7D4D9" },
-    { k: "Otro", e: "🧾", bg: "#EDEAE3" }
+    { k: "Gasolina", e: "⛽", bg: "#3D2C1E" }, { k: "Comida", e: "🍽️", bg: "#39321D" }, { k: "Lavada", e: "🫧", bg: "#1E2D41" },
+    { k: "Peaje", e: "🛣️", bg: "#2B2742" }, { k: "Parqueadero", e: "🅿️", bg: "#1E2D41" }, { k: "Mantenimiento", e: "🔧", bg: "#3E2229" },
+    { k: "Otro", e: "🧾", bg: "#262A33" }
   ];
   const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
@@ -238,7 +242,7 @@
     meta: { config: { url: "", clave: "" }, activo: null, ultPlat: "Uber", ultMetodo: "Efectivo", ultMetodoGasto: "Efectivo", ultSync: null, ultError: "" }
   };
   function dia(fecha) {
-    if (!S.dias[fecha]) S.dias[fecha] = { fecha: fecha, rev: 0, syncRev: 0, carreras: [], gastos: [], turnos: [] };
+    if (!S.dias[fecha]) S.dias[fecha] = { fecha: fecha, rev: 0, syncRev: 0, carreras: [], gastos: [], turnos: [], movs: [] };
     return S.dias[fecha];
   }
   async function guardarDia(d) {
@@ -296,6 +300,7 @@
     $("#fechaHoy").textContent = new Date().toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
     pintarSync();
     if (vista === "hoy") pintarHoy();
+    if (vista === "cuentas") pintarCuentas();
     if (vista === "historial") pintarHistorial();
     if (vista === "resumen") pintarResumen();
     if (vista === "ajustes") pintarAjustes();
@@ -317,11 +322,11 @@
         '<div class="reloj num" id="reloj">0:00:00</div><div class="small"><b>' + money(ingTurno) + "</b> en " + nTurno + " carrera" + (nTurno === 1 ? "" : "s") + "</div></div></div>" +
         '<div class="grid2" style="margin-top:12px"><button class="btn btn-rose" id="bFin">Finalizar turno</button><button class="btn btn-ghost" id="bEditT">Cambiar inicio</button></div></div>';
     } else {
-      html += '<div class="card"><div class="turno"><div class="ico bg-sky"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A6EA5" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>' +
+      html += '<div class="card"><div class="turno"><div class="ico bg-sky"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8DB8EC" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>' +
         '<div style="flex:1"><b>Sin turno en curso</b><div class="muted small">Inícialo para contar tus horas y saber cuánto ganas por hora.</div></div></div>' +
         '<button class="btn btn-mint" id="bIni" style="margin-top:12px">▶ Iniciar turno</button></div>';
     }
-    html += '<div class="acciones"><button class="btn btn-dark" id="bCarrera">+ Carrera<small>' + esc(S.meta.ultPlat) + " · " + esc(S.meta.ultMetodo) + '</small></button>' +
+    html += '<div class="acciones"><button class="btn btn-dark" id="bCarrera">+ Carrera<small>' + esc(S.meta.ultPlat) + " · " + esc((S.meta.ultMetodoPlat || {})[S.meta.ultPlat] || "Efectivo") + '</small></button>' +
       '<button class="btn btn-peach" id="bGasto">+ Gasto<small>gasolina, comida…</small></button></div>';
     html += '<div class="card"><div class="row"><h2 style="margin:0">' + (fecha === hoyISO() ? "Hoy" : "Turno del " + fechaLarga(fecha)) + '</h2><span class="muted small">' + r.n + " carrera" + (r.n === 1 ? "" : "s") + "</span></div>" +
       '<div class="row" style="margin:6px 0 12px;align-items:flex-end"><div><div class="muted small">Ingresos</div><div class="big num">' + money(r.ing) + "</div></div>" +
@@ -329,19 +334,19 @@
       '<div class="grid3"><div class="stat bg-sky"><div class="t">Por hora</div><div class="v num" style="font-size:16px">' + (r.horas >= 0.25 ? money(r.ing / r.horas) : "–") + '</div></div>' +
       '<div class="stat bg-lav"><div class="t">Horas</div><div class="v num" style="font-size:16px">' + horasTxt(r.horas) + '</div></div>' +
       '<div class="stat bg-peach"><div class="t">Gastos</div><div class="v num" style="font-size:16px">' + money(r.gas) + "</div></div></div></div>";
-    // dinero por método
-    const met = METODOS.map((m) => ({ m, v: (r.met[m] || 0) - (r.metGas[m] || 0) })).filter((x) => x.v);
-    if (met.length) {
-      html += '<div class="card metodos"><h2>¿Dónde está la plata?</h2>' + met.map((x) =>
-        '<div class="row"><span>' + esc(x.m) + (x.m === "Efectivo" ? ' <span class="muted tiny">(en la mano)</span>' : "") + '</span><b class="num" style="color:' + (x.v < 0 ? "var(--rose-d)" : "inherit") + '">' + money(x.v) + "</b></div>").join("") +
-        (r.gas ? '<div class="muted tiny" style="margin-top:6px">Ya descontados los gastos pagados con cada medio.</div>' : "") + "</div>";
-    }
+    // lo que entró hoy a cada cuenta
+    const met = CUENTAS.map((m) => ({ m, v: (r.met[m] || 0) - (r.metGas[m] || 0) })).filter((x) => x.v);
+    const tot = saldos(); const totGen = Object.keys(tot).reduce((a, k) => a + tot[k], 0);
+    html += '<div class="card metodos"><div class="row"><h2 style="margin:0">Hoy entró a…</h2><button class="btn-ghost small" id="bCuentas" style="min-height:34px">Tienes ' + money(totGen) + " ›</button></div>" +
+      (met.length ? met.map((x) => '<div class="row"><span>' + esc(x.m) + '</span><b class="num" style="color:' + (x.v < 0 ? "var(--rose-d)" : "inherit") + '">' + (x.v > 0 ? "+" : "") + money(x.v) + "</b></div>").join("") +
+        (r.gas ? '<div class="muted tiny" style="margin-top:6px">Ya descontados los gastos pagados con cada medio.</div>' : "") : '<div class="muted small" style="padding-top:8px">Todavía nada hoy.</div>') + "</div>";
     html += '<div class="card"><h2>Registros</h2>' + listaRegistros(d) + "</div>";
     $("#v-hoy").innerHTML = html;
     if (t) { $("#bFin").onclick = () => hojaFinTurno(t, fecha); $("#bEditT").onclick = () => hojaTurno(fecha, t); }
     else $("#bIni").onclick = iniciarTurno;
     $("#bCarrera").onclick = () => hojaCarrera(null, null);
     $("#bGasto").onclick = () => hojaGasto(null, null);
+    $("#bCuentas").onclick = () => irA("cuentas");
     enlazarLista($("#v-hoy"), fecha);
     clearInterval(reloj);
     if (t) {
@@ -355,6 +360,7 @@
     d.carreras.forEach((c) => items.push({ t: "c", h: c.hora, o: c }));
     d.gastos.forEach((g) => items.push({ t: "g", h: g.hora, o: g }));
     if (conTurnos) d.turnos.forEach((t) => items.push({ t: "t", h: t.inicio, o: t }));
+    (d.movs || []).forEach((m) => items.push({ t: "m", h: m.hora, o: m }));
     items.sort((a, b) => (b.h || "").localeCompare(a.h || ""));
     if (!items.length) return '<div class="vacio">Todavía no hay registros.</div>';
     return items.map((it) => {
@@ -369,6 +375,12 @@
         return '<button class="item" data-t="g" data-id="' + g.id + '"><span class="dot" style="background:' + k.bg + '">' + k.e + '</span><span class="mid"><div class="a">' + esc(g.categoria) +
           '</div><div class="b">' + esc(g.hora) + " · " + esc(g.metodo) + (g.nota ? " · " + esc(g.nota) : "") + '</div></span><span class="der num" style="color:var(--rose-d)">−' + money(g.valor) + "</span></button>";
       }
+      if (it.t === "m") {
+        const m = it.o;
+        const txt = m.tipo === "ajuste" ? "Ajuste de " + m.a : m.tipo === "retiro" ? "Sacaste de " + m.de : m.de + " → " + m.a;
+        return '<button class="item" data-t="m" data-id="' + m.id + '"><span class="dot" style="background:var(--card2)">⇄</span><span class="mid"><div class="a">' + esc(txt) +
+          '</div><div class="b">' + esc(m.hora) + (m.nota ? " · " + esc(m.nota) : "") + (m.tipo === "ajuste" ? " · saldo real " + money(m.real) : "") + '</div></span><span class="der num muted">' + money(m.valor) + "</span></button>";
+      }
       const t = it.o;
       return '<button class="item" data-t="t" data-id="' + t.id + '"><span class="dot bg-sky">⏱</span><span class="mid"><div class="a">Turno ' + esc(t.inicio) + " – " + esc(t.fin || "en curso") +
         '</div><div class="b">' + horasTxt(duracionTurno(t)) + (t.kmDia ? " · carro: " + km1(t.kmDia) + " km del día" : "") + '</div></span><span class="der muted small">editar</span></button>';
@@ -379,6 +391,7 @@
       const d = dia(fecha);
       if (b.dataset.t === "c") hojaCarrera(d.carreras.find((x) => x.id === b.dataset.id), fecha);
       else if (b.dataset.t === "g") hojaGasto(d.gastos.find((x) => x.id === b.dataset.id), fecha);
+      else if (b.dataset.t === "m") { if (confirmar("¿Borrar este movimiento de plata?")) { d.movs = d.movs.filter((x) => x.id !== b.dataset.id); cerrarHoja(); guardarDia(d); toast("Movimiento borrado"); } }
       else hojaTurno(fecha, d.turnos.find((x) => x.id === b.dataset.id));
     }));
   }
@@ -454,12 +467,13 @@
   function hojaCarrera(c, fechaForzada) {
     const editar = !!c;
     const t = turnoActivo();
+    const nPagos = c ? Object.keys(c.pagos).length : 0;
     const st = {
       plat: c ? c.plataforma : S.meta.ultPlat,
       monto: c ? String(c.valor) : "",
-      metodo: c && Object.keys(c.pagos).length === 1 ? Object.keys(c.pagos)[0] : S.meta.ultMetodo,
-      dividir: c ? Object.keys(c.pagos).length > 1 : false,
-      partes: c && Object.keys(c.pagos).length > 1 ? Object.assign({}, c.pagos) : {},
+      metodo: nPagos === 1 ? Object.keys(c.pagos)[0] : null,
+      dividir: nPagos > 1,
+      partes: nPagos > 1 ? Object.assign({}, c.pagos) : {},
       hora: c ? c.hora : hhmm(Date.now())
     };
     const fecha = c ? fechaForzada : (fechaForzada || (t ? S.meta.activo.fecha : hoyISO()));
@@ -467,38 +481,59 @@
     abrirHoja('<h3>' + (editar ? "Editar carrera" : "Nueva carrera") + '<span class="muted small">' + (fecha === hoyISO() ? "hoy" : fechaLarga(fecha)) + "</span></h3>" +
       '<div class="chips cuatro" id="cPlat">' + PLATAFORMAS.map((p) => '<button class="chip" data-k="' + p.k + '">' + p.k + "</button>").join("") + "</div>" +
       '<div class="monto"><span class="v num" id="cMonto">$0</span><input type="time" id="cHora" value="' + st.hora + '"></div>' +
-      '<div class="chips tres" id="cMet">' + METODOS.map((m) => '<button class="chip" data-k="' + m + '">' + m + "</button>").join("") + "</div>" +
-      '<div class="toggle" id="cDivT"><span>Dividir pago <span class="muted small">(promo: parte en mano, resto a saldo)</span></span><span class="sw" id="cDivSw"></span></div>' +
+      '<div class="chips tres" id="cMet"></div>' +
+      '<div class="toggle" id="cDivT"><span>Dividir pago <span class="muted small" id="cDivTxt"></span></span><span class="sw" id="cDivSw"></span></div>' +
       '<div id="cSplit"></div>' +
       '<div class="teclado" id="cTec">' + ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "⌫"].map((k) => '<button data-k="' + k + '">' + k + "</button>").join("") + "</div>" +
       '<button class="btn btn-dark" id="cOk">Guardar</button>' + (editar ? '<button class="btn btn-ghost danger" id="cDel">Eliminar carrera</button>' : "") + '<button class="btn btn-ghost" id="cNo">Cancelar</button>');
     const total = () => Number(st.monto || 0);
-    function partesValidas() {
-      const metodosDiv = METODOS.filter((m) => m !== "Saldo app");
-      const suma = metodosDiv.reduce((a, m) => a + (st.partes[m] || 0), 0);
-      return { suma, resto: total() - suma };
+    const metodosDe = () => plat(st.plat).metodos;
+    const cuentaDe = () => metodosDe().find((m) => m.indexOf("Cuenta") === 0) || null; // Cuenta Uber / Cuenta Didi
+    const etiqueta = (m) => (m.indexOf("Cuenta") === 0 ? m + '<span style="display:block;font-size:11px;font-weight:600;opacity:.75">tarjeta o app</span>' : m);
+    function ajustarMetodo() {
+      const ms = metodosDe();
+      if (!st.metodo || ms.indexOf(st.metodo) < 0) {
+        const ult = (S.meta.ultMetodoPlat || {})[st.plat];
+        st.metodo = ult && ms.indexOf(ult) >= 0 ? ult : "Efectivo";
+      }
+      Object.keys(st.partes).forEach((m) => { if (ms.indexOf(m) < 0) delete st.partes[m]; });
     }
+    function partesValidas() {
+      const cuenta = cuentaDe();
+      const suma = metodosDe().filter((m) => m !== cuenta).reduce((a, m) => a + (st.partes[m] || 0), 0);
+      return { suma, resto: total() - suma, cuenta };
+    }
+    let platPintada = null;
     function pintarC() {
+      ajustarMetodo();
+      const cuenta = cuentaDe();
       $$("#cPlat .chip").forEach((b) => b.classList.toggle("on", b.dataset.k === st.plat));
+      if (platPintada !== st.plat) {
+        platPintada = st.plat;
+        $("#cMet").innerHTML = metodosDe().map((m) => '<button class="chip" data-k="' + m + '">' + etiqueta(m) + "</button>").join("");
+        $$("#cMet .chip").forEach((b) => (b.onclick = () => { st.metodo = b.dataset.k; pintarC(); }));
+        $("#cSplit").innerHTML = "";
+      }
       $$("#cMet .chip").forEach((b) => b.classList.toggle("on", !st.dividir && b.dataset.k === st.metodo));
       $("#cMet").style.display = st.dividir ? "none" : "";
       $("#cDivSw").classList.toggle("on", st.dividir);
+      $("#cDivTxt").textContent = cuenta ? "(promo: parte en mano, el resto a " + cuenta + ")" : "(entre efectivo, Nequi…)";
       $("#cMonto").textContent = money(total());
       if (st.dividir) {
         const pv = partesValidas();
         if (!$("#cSplit").innerHTML) {
-          $("#cSplit").innerHTML = '<div class="split">' + METODOS.filter((m) => m !== "Saldo app").map((m) =>
+          $("#cSplit").innerHTML = '<div class="split">' + metodosDe().filter((m) => m !== cuenta).map((m) =>
             '<div class="row"><span>' + m + '</span><input class="num" inputmode="numeric" data-m="' + m + '" placeholder="$0" value="' + (st.partes[m] ? Number(st.partes[m]).toLocaleString("es-CO") : "") + '"></div>').join("") +
-            '<div class="row"><span><b>Saldo app</b> <span class="muted tiny">(el resto)</span></span><b class="num" id="cResto"></b></div></div>';
+            '<div class="row"><span><b>' + (cuenta || "Falta repartir") + '</b>' + (cuenta ? ' <span class="muted tiny">(el resto)</span>' : "") + '</span><b class="num" id="cResto"></b></div></div>';
           $$("#cSplit input").forEach((i) => (i.oninput = () => { const n = digits(i.value); i.value = n ? n.toLocaleString("es-CO") : ""; st.partes[i.dataset.m] = n; pintarC(); }));
         }
-        $("#cResto").textContent = money(pv.resto); $("#cResto").style.color = pv.resto < 0 ? "var(--rose-d)" : "";
+        $("#cResto").textContent = money(pv.resto);
+        $("#cResto").style.color = pv.resto < 0 || (!cuenta && pv.resto !== 0) ? "var(--rose-d)" : "";
       } else $("#cSplit").innerHTML = "";
       $("#cOk").textContent = "Guardar " + money(total());
       $("#cOk").disabled = total() <= 0;
     }
     $$("#cPlat .chip").forEach((b) => (b.onclick = () => { st.plat = b.dataset.k; pintarC(); }));
-    $$("#cMet .chip").forEach((b) => (b.onclick = () => { st.metodo = b.dataset.k; pintarC(); }));
     $("#cDivT").onclick = () => { st.dividir = !st.dividir; pintarC(); };
     $$("#cTec button").forEach((b) => (b.onclick = () => {
       const k = b.dataset.k;
@@ -514,8 +549,9 @@
       if (st.dividir) {
         const pv = partesValidas();
         if (pv.resto < 0) { toast("Lo repartido es más que el valor de la carrera", true); return; }
-        METODOS.forEach((m) => { if (m !== "Saldo app" && st.partes[m] > 0) pagos[m] = st.partes[m]; });
-        if (pv.resto > 0) pagos["Saldo app"] = pv.resto;
+        if (!pv.cuenta && pv.resto !== 0) { toast("Reparte todo el valor: faltan " + money(pv.resto), true); return; }
+        metodosDe().forEach((m) => { if (m !== pv.cuenta && st.partes[m] > 0) pagos[m] = st.partes[m]; });
+        if (pv.cuenta && pv.resto > 0) pagos[pv.cuenta] = pv.resto;
       } else pagos[st.metodo] = v;
       const d = dia(fecha);
       const obj = c || { id: uid() };
@@ -523,13 +559,12 @@
       if (!editar) obj.turno = t && S.meta.activo.fecha === fecha ? t.id : turnoDeHora(d, st.hora);
       else if (obj.hora !== horaOrig) obj.turno = turnoDeHora(d, st.hora) || obj.turno;
       if (!editar) d.carreras.push(obj);
-      S.meta.ultPlat = st.plat; if (!st.dividir) S.meta.ultMetodo = st.metodo;
+      S.meta.ultPlat = st.plat;
+      if (!st.dividir) { S.meta.ultMetodoPlat = S.meta.ultMetodoPlat || {}; S.meta.ultMetodoPlat[st.plat] = st.metodo; }
       vibrar(); cerrarHoja(); await guardarMeta(); await guardarDia(d);
       toast((editar ? "Carrera actualizada: " : "Carrera guardada: ") + money(v));
     };
-    if (editar) {
-      $("#cDel").onclick = () => borrar(fecha, "carreras", c.id, "Carrera eliminada");
-    }
+    if (editar) $("#cDel").onclick = () => borrar(fecha, "carreras", c.id, "Carrera eliminada");
     pintarC();
   }
 
@@ -583,9 +618,105 @@
     pintarG();
   }
 
+  // ================= CUENTAS (cuánto tienes en cada lado) =================
+  function saldos() {
+    const s = {}; CUENTAS.forEach((k) => (s[k] = 0));
+    Object.values(S.dias).forEach((d) => {
+      d.carreras.forEach((c) => Object.keys(c.pagos || {}).forEach((m) => (s[m] = (s[m] || 0) + c.pagos[m])));
+      d.gastos.forEach((g) => (s[g.metodo] = (s[g.metodo] || 0) - g.valor));
+      (d.movs || []).forEach((m) => { if (m.de) s[m.de] = (s[m.de] || 0) - m.valor; if (m.a) s[m.a] = (s[m.a] || 0) + m.valor; });
+    });
+    return s;
+  }
+  const cuentaInfo = (k) => ({ "Efectivo": { e: "💵", n: "en la mano" }, "Nequi": { e: "📱", n: "" }, "Daviplata": { e: "📲", n: "" }, "Llave": { e: "🔑", n: "pagos por llave" },
+    "Cuenta Uber": { e: "U", n: "saldo en la app" }, "Cuenta Didi": { e: "D", n: "saldo en la app" } }[k] || { e: "•", n: "" });
+  function pintarCuentas() {
+    const s = saldos();
+    const lista = CUENTAS.concat(Object.keys(s).filter((k) => CUENTAS.indexOf(k) < 0 && Math.round(s[k]) !== 0));
+    const total = lista.reduce((a, k) => a + (s[k] || 0), 0);
+    const hayAjuste = Object.values(S.dias).some((d) => (d.movs || []).some((m) => m.tipo === "ajuste"));
+    let html = '<div class="card"><div class="muted small">Tienes en total</div><div class="big num">' + money(total) + "</div>" +
+      '<div class="grid2" style="margin-top:12px"><button class="btn btn-sky" id="kMover">⇄ Mover plata</button><button class="btn btn-peach" id="kSacar">Sacar para mí</button></div></div>';
+    if (!hayAjuste) html += '<div class="aviso">Primera vez: toca cada cuenta y en <b>Ajustar saldo</b> pon cuánto tienes hoy (lo que hay en la billetera, en Nequi, lo que dice Uber…). Desde ahí la app suma y resta sola.</div>';
+    html += '<div class="card">' + lista.map((k) => {
+      const i = cuentaInfo(k), p = k.indexOf("Cuenta ") === 0 ? plat(k.slice(7)) : null;
+      return '<button class="item" data-k="' + esc(k) + '"><span class="dot" style="background:' + (p ? p.bg : "var(--card2)") + ";color:" + (p ? p.c : "inherit") + '">' + i.e + '</span><span class="mid"><div class="a">' + esc(k) +
+        '</div><div class="b">' + esc(i.n) + '</div></span><span class="der num" style="color:' + ((s[k] || 0) < 0 ? "var(--rose-d)" : "inherit") + '">' + money(s[k] || 0) + "</span></button>";
+    }).join("") + "</div>" +
+      '<div class="muted tiny" style="padding:0 6px">Uber y Didi te descuentan de la cuenta su comisión de los viajes en efectivo. Mira el saldo en cada app de vez en cuando y corrígelo aquí con Ajustar saldo.</div>';
+    $("#v-cuentas").innerHTML = html;
+    $$("#v-cuentas .item").forEach((b) => (b.onclick = () => hojaCuenta(b.dataset.k)));
+    $("#kMover").onclick = () => hojaMov("mover");
+    $("#kSacar").onclick = () => hojaMov("retiro");
+  }
+  function movimientosDe(k) {
+    const out = [];
+    Object.values(S.dias).forEach((d) => {
+      d.carreras.forEach((c) => { if (c.pagos && c.pagos[k]) out.push({ f: d.fecha, h: c.hora, t: c.plataforma + " (carrera)", v: c.pagos[k] }); });
+      d.gastos.forEach((g) => { if (g.metodo === k) out.push({ f: d.fecha, h: g.hora, t: g.categoria, v: -g.valor }); });
+      (d.movs || []).forEach((m) => {
+        if (m.de === k) out.push({ f: d.fecha, h: m.hora, t: m.tipo === "retiro" ? "Sacaste para ti" + (m.nota ? " · " + m.nota : "") : "Pasaste a " + m.a, v: -m.valor, mov: m, fecha: d.fecha });
+        if (m.a === k) out.push({ f: d.fecha, h: m.hora, t: m.tipo === "ajuste" ? "Ajuste (saldo real: " + money(m.real) + ")" : "Llegó de " + m.de, v: m.valor, mov: m, fecha: d.fecha });
+      });
+    });
+    return out.sort((a, b) => (b.f + b.h).localeCompare(a.f + a.h));
+  }
+  function hojaCuenta(k) {
+    const s = saldos()[k] || 0; const movs = movimientosDe(k).slice(0, 25);
+    abrirHoja('<h3>' + esc(k) + '<span class="num">' + money(s) + "</span></h3>" +
+      '<div class="field"><label>Ajustar saldo: ¿cuánto tienes de verdad ahora?</label><input class="input num" id="kReal" inputmode="numeric" placeholder="' + money(s) + '"></div>' +
+      '<div class="grid2"><button class="btn btn-dark" id="kAj">Ajustar</button><button class="btn btn-sky" id="kMv">Mover desde aquí</button></div>' +
+      '<div class="card" style="margin:12px 0 0"><h2>Últimos movimientos</h2>' + (movs.length ? movs.map((m, i) =>
+        '<div class="item" ' + (m.mov ? 'data-i="' + i + '" style="cursor:pointer"' : "") + '><span class="mid"><div class="a">' + esc(m.t) + '</div><div class="b">' + fechaLarga(m.f) + " · " + esc(m.h) + (m.mov ? " · toca para borrar" : "") +
+        '</div></span><span class="der num" style="color:' + (m.v < 0 ? "var(--rose-d)" : "var(--mint-d)") + '">' + (m.v < 0 ? "−" : "+") + money(Math.abs(m.v)) + "</span></div>").join("") : '<div class="vacio">Sin movimientos todavía.</div>') + "</div>" +
+      '<button class="btn btn-ghost" id="kNo">Cerrar</button>');
+    $("#kReal").oninput = (e) => { const n = digits(e.target.value); e.target.value = n ? n.toLocaleString("es-CO") : ""; };
+    $("#kNo").onclick = cerrarHoja;
+    $("#kMv").onclick = () => hojaMov("mover", k);
+    $("#kAj").onclick = async () => {
+      if ($("#kReal").value.trim() === "") { toast("Escribe cuánto tienes de verdad en " + k, true); return; }
+      const real = digits($("#kReal").value); const delta = real - (saldos()[k] || 0);
+      if (!delta) { cerrarHoja(); toast(k + " ya estaba exacto"); return; }
+      const d = dia(hoyISO()); d.movs = d.movs || [];
+      d.movs.push({ id: uid(), hora: hhmm(Date.now()), tipo: "ajuste", de: "", a: k, valor: delta, real: real, nota: "" });
+      cerrarHoja(); await guardarDia(d); toast(k + " quedó en " + money(real));
+    };
+    $$("#hojaIn .item[data-i]").forEach((el) => (el.onclick = async () => {
+      const m = movs[+el.dataset.i]; if (!confirmar("¿Borrar este movimiento?")) return;
+      const d = dia(m.fecha); d.movs = (d.movs || []).filter((x) => x.id !== m.mov.id);
+      cerrarHoja(); await guardarDia(d); toast("Movimiento borrado");
+    }));
+  }
+  function hojaMov(tipo, desde) {
+    const st = { de: desde || "Cuenta Uber", a: "Nequi", monto: "" };
+    if (tipo === "retiro" && !desde) st.de = "Efectivo";
+    const chips = (id, sel) => '<div class="chips tres" id="' + id + '">' + CUENTAS.map((k) => '<button class="chip' + (k === sel ? " on" : "") + '" data-k="' + k + '">' + k + "</button>").join("") + "</div>";
+    abrirHoja('<h3>' + (tipo === "retiro" ? "Sacar plata para ti" : "Mover plata") + "</h3>" +
+      '<div class="field"><label>' + (tipo === "retiro" ? "¿De dónde sale?" : "Desde") + "</label>" + chips("mDe", st.de) + "</div>" +
+      (tipo === "mover" ? '<div class="field"><label>Hacia</label>' + chips("mA", st.a) + "</div>" : "") +
+      '<div class="monto"><span class="v num" id="mMonto">$0</span></div>' +
+      (tipo === "retiro" ? '<div class="field"><label>¿Para qué? (opcional)</label><input class="input" id="mNota" placeholder="Casa, mercado, pago…"></div>' : '<div class="muted tiny">Ej: Uber te pagó a Nequi, consignaste efectivo, pasaste de Nequi a Daviplata.</div>') +
+      '<div class="teclado" id="mTec">' + ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "⌫"].map((k) => '<button data-k="' + k + '">' + k + "</button>").join("") + "</div>" +
+      '<button class="btn btn-dark" id="mOk">Guardar</button><button class="btn btn-ghost" id="mNo">Cancelar</button>');
+    const pint = () => { $("#mMonto").textContent = money(Number(st.monto || 0)); $("#mOk").disabled = !(Number(st.monto) > 0); };
+    $$("#mDe .chip").forEach((b) => (b.onclick = () => { st.de = b.dataset.k; $$("#mDe .chip").forEach((x) => x.classList.toggle("on", x === b)); }));
+    if (tipo === "mover") $$("#mA .chip").forEach((b) => (b.onclick = () => { st.a = b.dataset.k; $$("#mA .chip").forEach((x) => x.classList.toggle("on", x === b)); }));
+    $$("#mTec button").forEach((b) => (b.onclick = () => { const k = b.dataset.k; if (k === "⌫") st.monto = st.monto.slice(0, -1); else if (st.monto.length < 9) st.monto = (st.monto + k).replace(/^0+/, ""); pint(); }));
+    $("#mNo").onclick = cerrarHoja;
+    $("#mOk").onclick = async () => {
+      const v = Number(st.monto || 0); if (v <= 0) return;
+      if (tipo === "mover" && st.de === st.a) { toast("Elige dos cuentas distintas", true); return; }
+      const d = dia(hoyISO()); d.movs = d.movs || [];
+      d.movs.push({ id: uid(), hora: hhmm(Date.now()), tipo: tipo, de: st.de, a: tipo === "mover" ? st.a : "", valor: v, nota: tipo === "retiro" ? $("#mNota").value.trim() : "" });
+      cerrarHoja(); await guardarDia(d);
+      toast(tipo === "mover" ? money(v) + " de " + st.de + " a " + st.a : "Sacaste " + money(v) + " de " + st.de);
+    };
+    pint();
+  }
+
   // ================= DÍAS (historial) =================
   function pintarHistorial() {
-    const lista = Object.values(S.dias).filter((d) => d.carreras.length || d.gastos.length || d.turnos.length).sort((a, b) => b.fecha.localeCompare(a.fecha));
+    const lista = Object.values(S.dias).filter((d) => d.carreras.length || d.gastos.length || d.turnos.length || (d.movs || []).length).sort((a, b) => b.fecha.localeCompare(a.fecha));
     let html = '<div class="card"><div class="row"><h2 style="margin:0">Tus días</h2><button class="btn-ghost small" id="hNuevo" style="min-height:36px">+ Otro día</button></div>';
     if (!lista.length) html += '<div class="vacio">Aquí vas a ver cada día que trabajes.</div>';
     html += lista.map((d) => {
@@ -686,7 +817,7 @@
       '<div class="grid2"><button class="btn btn-sky" id="aExp">Descargar copia</button><button class="btn btn-sky" id="aCsv">Descargar Excel (CSV)</button></div>' +
       '<label class="btn btn-ghost" style="margin-top:6px">Restaurar desde una copia<input type="file" id="aImp" accept=".json,application/json" style="display:none"></label></div>';
     html += '<div class="card"><h2>Este celular</h2><div class="small" id="aAlm">' + (DB.ok() ? "Guardando en el celular." : "<b style=\"color:var(--rose-d)\">Este navegador no deja guardar datos (¿modo incógnito?).</b>") + "</div>" +
-      '<div class="muted tiny" style="margin-top:8px">Mis Carreras · versión 1</div></div>';
+      '<div class="muted tiny" style="margin-top:8px">Mis Carreras · versión 2</div></div>';
     $("#v-ajustes").innerHTML = html;
     const leerCfg = () => { S.meta.config = { url: $("#aUrl").value.trim(), clave: $("#aClave").value.trim() }; guardarMeta(); pintarSync(); };
     $("#aUrl").onchange = leerCfg; $("#aClave").onchange = leerCfg;
@@ -706,12 +837,13 @@
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texto], { type: tipo })); a.download = nombre;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
-  function exportar() { descargar("mis-carreras-" + hoyISO() + ".json", JSON.stringify({ app: "mis-carreras", v: 1, dias: S.dias, meta: { ultPlat: S.meta.ultPlat } }), "application/json"); }
+  function exportar() { descargar("mis-carreras-" + hoyISO() + ".json", JSON.stringify({ app: "mis-carreras", v: 2, dias: S.dias, meta: { ultPlat: S.meta.ultPlat } }), "application/json"); }
   function exportarCSV() {
     const filas = [["Fecha", "Hora", "Tipo", "Plataforma/Categoría", "Valor"].concat(METODOS).concat(["Nota"])];
     Object.values(S.dias).sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach((d) => {
       d.carreras.forEach((c) => filas.push([d.fecha, c.hora, "Carrera", c.plataforma, c.valor].concat(METODOS.map((m) => c.pagos[m] || "")).concat([""])));
-      d.gastos.forEach((g) => filas.push([d.fecha, g.hora, "Gasto", g.categoria, g.valor].concat(METODOS.map((m) => (m === g.metodo ? g.valor : ""))).concat([g.nota || ""])));
+      d.gastos.forEach((g) => filas.push([d.fecha, g.hora, "Gasto", g.categoria, g.valor].concat(METODOS.map((m) => (m === g.metodo ? -g.valor : ""))).concat([g.nota || ""])));
+      (d.movs || []).forEach((x) => filas.push([d.fecha, x.hora, x.tipo === "ajuste" ? "Ajuste" : x.tipo === "retiro" ? "Retiro" : "Movimiento", x.de ? x.de + (x.a ? " → " + x.a : "") : x.a, x.valor].concat(METODOS.map((m) => (m === x.de ? -x.valor : m === x.a ? x.valor : ""))).concat([x.nota || ""])));
     });
     descargar("mis-carreras-" + hoyISO() + ".csv", "﻿" + filas.map((f) => f.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"), "text/csv");
   }
@@ -723,7 +855,8 @@
       let n = 0;
       for (const k of Object.keys(data.dias)) {
         const imp = data.dias[k], d = dia(k);
-        ["carreras", "gastos", "turnos"].forEach((t) => (imp[t] || []).forEach((x) => { if (!d[t].some((y) => y.id === x.id)) { d[t].push(x); n++; } }));
+        d.movs = d.movs || [];
+        ["carreras", "gastos", "turnos", "movs"].forEach((t) => (imp[t] || []).forEach((x) => { if (!d[t].some((y) => y.id === x.id)) { d[t].push(x); n++; } }));
         await guardarDia(d);
       }
       toast(n ? "Restaurados " + n + " registros" : "No había nada nuevo en la copia");
@@ -754,7 +887,8 @@
       const enviados = pend.map((d) => ({ fecha: d.fecha, rev: d.rev,
         carreras: d.carreras.map((x) => ({ id: x.id, hora: x.hora, plataforma: x.plataforma, valor: x.valor, pagos: x.pagos, turno: x.turno })),
         gastos: d.gastos.map((x) => ({ id: x.id, hora: x.hora, categoria: x.categoria, valor: x.valor, metodo: x.metodo, galon: x.galon, kmDesde: x.kmDesde, nota: x.nota })),
-        turnos: d.turnos.map((x) => ({ id: x.id, inicio: x.inicio, fin: x.fin, kmDia: x.kmDia, kmlDia: x.kmlDia })) }));
+        turnos: d.turnos.map((x) => ({ id: x.id, inicio: x.inicio, fin: x.fin, kmDia: x.kmDia, kmlDia: x.kmlDia })),
+        movs: (d.movs || []).map((x) => ({ id: x.id, hora: x.hora, tipo: x.tipo, de: x.de, a: x.a, valor: x.valor, real: x.real, nota: x.nota })) }));
       const r = await enviar({ accion: "sync", dias: enviados });
       if (!r.ok) throw new Error(r.error || "La hoja no aceptó los datos");
       let errores = 0;
@@ -777,7 +911,7 @@
   function pintarSync() {
     const p = $("#syncPill"); const c = S.meta.config; const n = pendientes().length;
     let txt, bg, col;
-    if (!c.url) { txt = "Solo en el celular"; bg = "#EDEAE3"; col = "#6B7280"; }
+    if (!c.url) { txt = "Solo en el celular"; bg = "var(--card2)"; col = "var(--soft)"; }
     else if (sincronizando) { txt = "Subiendo…"; bg = "var(--sky)"; col = "var(--sky-d)"; }
     else if (!navigator.onLine) { txt = n ? "Sin señal · " + n + " por subir" : "Sin señal"; bg = "var(--butter)"; col = "var(--butter-d)"; }
     else if (n) { txt = n + " por subir"; bg = "var(--butter)"; col = "var(--butter-d)"; }
@@ -795,11 +929,26 @@
   $("#velo").onclick = cerrarHoja;
   function confirmar(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
 
+  // Datos de la versión 1: "Tarjeta" y "Saldo app" pasan a la cuenta de la plataforma
+  function migrar(d) {
+    d.movs = d.movs || [];
+    d.carreras.forEach((c) => {
+      const p = c.pagos || {}; let cambio = false;
+      ["Tarjeta", "Saldo app"].forEach((viejo) => {
+        if (!p[viejo]) return;
+        const nuevo = c.plataforma === "Uber" || c.plataforma === "Didi" ? "Cuenta " + c.plataforma : "Efectivo";
+        p[nuevo] = (p[nuevo] || 0) + p[viejo]; delete p[viejo]; cambio = true;
+      });
+      if (cambio) c.pagos = p;
+    });
+    return d;
+  }
+
   // ================= Arranque =================
   async function iniciar() {
     await DB.abrir();
     try { const m = await DB.meta(); if (m) S.meta = Object.assign(S.meta, m); } catch (e) {}
-    try { (await DB.todos()).forEach((d) => (S.dias[d.fecha] = d)); } catch (e) {}
+    try { (await DB.todos()).forEach((d) => (S.dias[d.fecha] = migrar(d))); } catch (e) {}
     pintar();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
