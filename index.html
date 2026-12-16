@@ -102,6 +102,16 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chip{border-radius:12px;padding:10px 13px;font-weight:650;background:var(--card);color:var(--soft);min-height:44px}
   .chip.on{background:var(--ink);color:#121419}
+  .ico-m{display:inline-flex;align-items:center;justify-content:center;border-radius:11px;font-weight:800;letter-spacing:-.3px;line-height:1}
+  .chip.ci{display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;padding:7px 9px}
+  .chip.ci .ico-m{border-radius:9px}
+  .chips.dos{display:grid;grid-template-columns:1fr 1fr}
+  .saldo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .saldo{background:var(--card2);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+  .saldo .v{font-size:21px;font-weight:780;letter-spacing:-.4px}
+  .saldo .t{font-size:13px;color:var(--soft);font-weight:650}
+  .subir{display:flex;align-items:center;gap:12px}
+  .subir .txt{flex:1;min-width:0}
   .chips.cuatro{display:grid;grid-template-columns:repeat(4,1fr)} .chips.tres{display:grid;grid-template-columns:repeat(3,1fr)}
   .chips.cuatro .chip,.chips.tres .chip{padding:10px 4px;text-align:center}
   .monto{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:18px;padding:10px 16px;margin:12px 0;box-shadow:var(--shadow)}
@@ -153,7 +163,7 @@
 
 <nav id="nav">
   <button class="on" data-v="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Hoy</button>
-  <button data-v="cuentas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10.5h19M16 15h2.5"/><path d="M6 6V4.5h12V6"/></svg>Cuentas</button>
+  <button data-v="cuentas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10.5h19M16 15h2.5"/><path d="M6 6V4.5h12V6"/></svg>Saldo</button>
   <button data-v="historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg>Días</button>
   <button data-v="resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumen</button>
   <button data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
@@ -165,15 +175,17 @@
   "use strict";
   // ================= Constantes =================
   const PLATAFORMAS = [
-    { k: "Uber", c: "#ECEEF2", bg: "#2E333E", s: "U", metodos: ["Efectivo", "Nequi", "Daviplata", "Llave", "Cuenta Uber"] },
-    { k: "Didi", c: "#F2B987", bg: "#3D2C1E", s: "D", metodos: ["Efectivo", "Nequi", "Daviplata", "Llave", "Cuenta Didi"] },
-    { k: "InDriver", c: "#B5DB8C", bg: "#26351B", s: "iD", metodos: ["Efectivo", "Nequi", "Daviplata"] },
-    { k: "Particular", c: "#B9AEF2", bg: "#2B2742", s: "P", metodos: ["Efectivo", "Nequi", "Daviplata", "Llave"] }
+    { k: "Uber", n: "Uber", c: "#FFFFFF", bg: "#000000", s: "U", metodos: ["Efectivo", "Nequi", "Cuenta Uber"] },
+    { k: "Didi", n: "DiDi", c: "#FFFFFF", bg: "#FC7134", s: "D", metodos: ["Efectivo", "Nequi", "Cuenta Didi"] },
+    { k: "InDriver", n: "InDriver", c: "#1B1B1B", bg: "#C1F11D", s: "iD", metodos: ["Efectivo", "Nequi"] },
+    { k: "Particular", n: "Particular", c: "#B9AEF2", bg: "#2B2742", s: "P", metodos: ["Efectivo", "Nequi"] }
   ];
-  const CUENTAS = ["Efectivo", "Nequi", "Daviplata", "Llave", "Cuenta Uber", "Cuenta Didi"];
+  const CUENTAS = ["Efectivo", "Nequi", "Cuenta Uber", "Cuenta Didi"];
   const METODOS = CUENTAS;
-  const METODOS_GASTO = ["Efectivo", "Nequi", "Daviplata", "Llave"];
+  const METODOS_GASTO = ["Efectivo", "Nequi"];
   const CATEGORIAS = [
+    { k: "Pase Uber", e: "U", bg: "#000000", fg: "#FFFFFF", cuenta: "Cuenta Uber", txt: "Compra de Pase Uber" },
+    { k: "Pase Didi", e: "D", bg: "#FC7134", fg: "#FFFFFF", cuenta: "Cuenta Didi", txt: "Compra de Pase DiDi" },
     { k: "Gasolina", e: "⛽", bg: "#3D2C1E" }, { k: "Comida", e: "🍽️", bg: "#39321D" }, { k: "Lavada", e: "🫧", bg: "#1E2D41" },
     { k: "Peaje", e: "🛣️", bg: "#2B2742" }, { k: "Parqueadero", e: "🅿️", bg: "#1E2D41" }, { k: "Mantenimiento", e: "🔧", bg: "#3E2229" },
     { k: "Otro", e: "🧾", bg: "#262A33" }
@@ -197,7 +209,25 @@
   const dec = (s) => { const n = parseFloat(String(s || "").replace(/\s/g, "").replace(",", ".")); return isFinite(n) ? n : 0; };
   const fechaLarga = (iso) => { const p = iso.split("-"); const d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString("es-CO", { weekday: "short", day: "numeric", month: "short" }); };
   const plat = (k) => PLATAFORMAS.find((p) => p.k === k) || PLATAFORMAS[3];
-  const cat = (k) => CATEGORIAS.find((c) => c.k === k) || CATEGORIAS[6];
+  const cat = (k) => CATEGORIAS.find((c) => c.k === k) || CATEGORIAS[CATEGORIAS.length - 1];
+  // Nombre visible (los datos guardan "Didi"; en pantalla se ve "DiDi")
+  const lbl = (k) => String(k).replace(/Didi/g, "DiDi");
+  // Íconos propios (no son los logos oficiales)
+  const SVG = {
+    billete: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>',
+    tarjeta: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>'
+  };
+  function icono(k, tam) {
+    const t = tam || 36;
+    const caja = (bg, fg, contenido, extra) => '<span class="ico-m" style="width:' + t + "px;height:" + t + "px;flex:0 0 " + t + "px;background:" + bg + ";color:" + fg + ";" + (extra || "") + '">' + contenido + "</span>";
+    if (k === "Efectivo") return caja("#1E3A2D", "#7FD3A8", SVG.billete);
+    if (k === "Nequi") return caja("#2A0F33", "#F0B8FF", '<b style="font-size:' + Math.round(t * 0.5) + 'px">N</b>');
+    if (k === "Cuenta Uber") return caja("#000000", "#FFFFFF", SVG.tarjeta, "border:1px solid #3A3F4B");
+    if (k === "Cuenta Didi") return caja("#FC7134", "#FFFFFF", SVG.tarjeta);
+    const p = PLATAFORMAS.find((x) => x.k === k);
+    if (p) return caja(p.bg, p.c, '<b style="font-size:' + Math.round(t * (p.s.length > 1 ? 0.36 : 0.5)) + 'px">' + p.s + "</b>", p.k === "Uber" ? "border:1px solid #3A3F4B" : "");
+    return caja("var(--card2)", "var(--soft)", "•");
+  }
   let toastT;
   function toast(msg, err, accion) {
     const t = $("#toast"); t.className = "toast on" + (err ? " err" : "");
@@ -232,6 +262,7 @@
       guardar: (d) => db ? tx("dias", "readwrite", (s) => s.put(d)) : Promise.resolve((memoria.dias[d.fecha] = d)),
       meta: () => db ? tx("meta", "readonly", (s) => s.get("meta")) : Promise.resolve(memoria.meta.meta),
       guardarMeta: (m) => db ? tx("meta", "readwrite", (s) => s.put(m, "meta")) : Promise.resolve((memoria.meta.meta = m)),
+      guardarClave: (k, v) => db ? tx("meta", "readwrite", (s) => s.put(v, k)) : Promise.resolve((memoria.meta[k] = v)),
       ok: () => !!db
     };
   })();
@@ -271,9 +302,11 @@
       const p = d.fecha.split("-"); const ds = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
       if (d.carreras.length || d.turnos.length) r.dias++;
       d.carreras.forEach((c) => {
-        r.ing += c.valor; r.n++; r.plat[c.plataforma] = (r.plat[c.plataforma] || 0) + c.valor;
+        const vt = c.valor + (c.propina || 0);
+        r.ing += vt; r.n++; r.prop = (r.prop || 0) + (c.propina || 0); r.plat[c.plataforma] = (r.plat[c.plataforma] || 0) + vt;
         Object.keys(c.pagos || {}).forEach((m) => (r.met[m] = (r.met[m] || 0) + c.pagos[m]));
-        const h = Math.floor(minDe(c.hora) / 60); r.hIng[h] += c.valor; r.dsIng[ds] += c.valor;
+        if (c.propina && c.propinaMetodo) r.met[c.propinaMetodo] = (r.met[c.propinaMetodo] || 0) + c.propina;
+        const h = Math.floor(minDe(c.hora) / 60); r.hIng[h] += vt; r.dsIng[ds] += vt;
       });
       d.gastos.forEach((g) => { r.gas += g.valor; r.cats[g.categoria] = (r.cats[g.categoria] || 0) + g.valor; r.metGas[g.metodo] = (r.metGas[g.metodo] || 0) + g.valor; });
       let kmDia = 0;
@@ -313,7 +346,7 @@
     const fecha = t ? S.meta.activo.fecha : hoyISO();
     const d = dia(fecha);
     const r = calcular([d]);
-    const ingTurno = t ? d.carreras.filter((c) => c.turno === t.id).reduce((a, c) => a + c.valor, 0) : 0;
+    const ingTurno = t ? d.carreras.filter((c) => c.turno === t.id).reduce((a, c) => a + c.valor + (c.propina || 0), 0) : 0;
     const nTurno = t ? d.carreras.filter((c) => c.turno === t.id).length : 0;
     let html = "";
     if (t) {
@@ -326,8 +359,13 @@
         '<div style="flex:1"><b>Sin turno en curso</b><div class="muted small">Inícialo para contar tus horas y saber cuánto ganas por hora.</div></div></div>' +
         '<button class="btn btn-mint" id="bIni" style="margin-top:12px">▶ Iniciar turno</button></div>';
     }
-    html += '<div class="acciones"><button class="btn btn-dark" id="bCarrera">+ Carrera<small>' + esc(S.meta.ultPlat) + " · " + esc((S.meta.ultMetodoPlat || {})[S.meta.ultPlat] || "Efectivo") + '</small></button>' +
-      '<button class="btn btn-peach" id="bGasto">+ Gasto<small>gasolina, comida…</small></button></div>';
+    html += '<div class="acciones"><button class="btn btn-dark" id="bCarrera">+ Carrera<small>' + esc(plat(S.meta.ultPlat).n) + " · " + esc(lbl((S.meta.ultMetodoPlat || {})[S.meta.ultPlat] || "Efectivo")) + '</small></button>' +
+      '<button class="btn btn-peach" id="bGasto">+ Gasto<small>gasolina, pase, comida…</small></button></div>' +
+      '<button class="btn btn-sky" id="bCorte">⛽ ¿Cuántos km llevas? <span class="small" style="opacity:.8">corte parcial</span></button>';
+    const nPend = pendientes().length;
+    html += '<div class="card subir"><div class="txt"><b>' + (nPend ? nPend + " día" + (nPend === 1 ? "" : "s") + " por subir" : S.meta.config.url ? "Todo está en la hoja ✓" : "La hoja no está conectada") + '</b><div class="muted tiny">' +
+      (S.meta.ultSync ? "Última vez: " + new Date(S.meta.ultSync).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "Aún no se ha subido nada") +
+      '</div></div><button class="btn ' + (nPend ? "btn-dark" : "btn-ghost") + '" id="bSubir" style="width:auto;min-height:44px;padding:10px 14px;font-size:15px">Sincronizar con Google Sheets</button></div>';
     html += '<div class="card"><div class="row"><h2 style="margin:0">' + (fecha === hoyISO() ? "Hoy" : "Turno del " + fechaLarga(fecha)) + '</h2><span class="muted small">' + r.n + " carrera" + (r.n === 1 ? "" : "s") + "</span></div>" +
       '<div class="row" style="margin:6px 0 12px;align-items:flex-end"><div><div class="muted small">Ingresos</div><div class="big num">' + money(r.ing) + "</div></div>" +
       '<div style="text-align:right"><div class="muted small">Ingresos − gastos</div><div class="num" style="font-size:20px;font-weight:750;color:' + (r.ing - r.gas < 0 ? "var(--rose-d)" : "var(--mint-d)") + '">' + money(r.ing - r.gas) + "</div></div></div>" +
@@ -338,7 +376,7 @@
     const met = CUENTAS.map((m) => ({ m, v: (r.met[m] || 0) - (r.metGas[m] || 0) })).filter((x) => x.v);
     const tot = saldos(); const totGen = Object.keys(tot).reduce((a, k) => a + tot[k], 0);
     html += '<div class="card metodos"><div class="row"><h2 style="margin:0">Hoy entró a…</h2><button class="btn-ghost small" id="bCuentas" style="min-height:34px">Tienes ' + money(totGen) + " ›</button></div>" +
-      (met.length ? met.map((x) => '<div class="row"><span>' + esc(x.m) + '</span><b class="num" style="color:' + (x.v < 0 ? "var(--rose-d)" : "inherit") + '">' + (x.v > 0 ? "+" : "") + money(x.v) + "</b></div>").join("") +
+      (met.length ? met.map((x) => '<div class="row"><span style="display:flex;align-items:center;gap:10px">' + icono(x.m, 28) + esc(lbl(x.m)) + '</span><b class="num" style="color:' + (x.v < 0 ? "var(--rose-d)" : "inherit") + '">' + (x.v > 0 ? "+" : "") + money(x.v) + "</b></div>").join("") +
         (r.gas ? '<div class="muted tiny" style="margin-top:6px">Ya descontados los gastos pagados con cada medio.</div>' : "") : '<div class="muted small" style="padding-top:8px">Todavía nada hoy.</div>') + "</div>";
     html += '<div class="card"><h2>Registros</h2>' + listaRegistros(d) + "</div>";
     $("#v-hoy").innerHTML = html;
@@ -347,6 +385,8 @@
     $("#bCarrera").onclick = () => hojaCarrera(null, null);
     $("#bGasto").onclick = () => hojaGasto(null, null);
     $("#bCuentas").onclick = () => irA("cuentas");
+    $("#bSubir").onclick = hojaSubir;
+    $("#bCorte").onclick = () => hojaCorte(fecha);
     enlazarLista($("#v-hoy"), fecha);
     clearInterval(reloj);
     if (t) {
@@ -366,14 +406,14 @@
     return items.map((it) => {
       if (it.t === "c") {
         const c = it.o, p = plat(c.plataforma);
-        const pagos = Object.keys(c.pagos || {}).map((m) => (Object.keys(c.pagos).length > 1 ? m + " " + money(c.pagos[m]) : m)).join(" + ");
-        return '<button class="item" data-t="c" data-id="' + c.id + '"><span class="dot" style="background:' + p.bg + ";color:" + p.c + '">' + p.s + '</span><span class="mid"><div class="a">' + esc(c.plataforma) +
-          '</div><div class="b">' + esc(c.hora) + " · " + esc(pagos) + '</div></span><span class="der num">' + money(c.valor) + "</span></button>";
+        const pagos = Object.keys(c.pagos || {}).map((m) => (Object.keys(c.pagos).length > 1 ? lbl(m) + " " + money(c.pagos[m]) : lbl(m))).join(" + ");
+        return '<button class="item" data-t="c" data-id="' + c.id + '">' + icono(c.plataforma) + '<span class="mid"><div class="a">' + esc(p.n) +
+          '</div><div class="b">' + esc(c.hora) + " · " + esc(pagos) + (c.propina ? " · propina " + money(c.propina) : "") + '</div></span><span class="der num">' + money(c.valor + (c.propina || 0)) + "</span></button>";
       }
       if (it.t === "g") {
         const g = it.o, k = cat(g.categoria);
-        return '<button class="item" data-t="g" data-id="' + g.id + '"><span class="dot" style="background:' + k.bg + '">' + k.e + '</span><span class="mid"><div class="a">' + esc(g.categoria) +
-          '</div><div class="b">' + esc(g.hora) + " · " + esc(g.metodo) + (g.nota ? " · " + esc(g.nota) : "") + '</div></span><span class="der num" style="color:var(--rose-d)">−' + money(g.valor) + "</span></button>";
+        return '<button class="item" data-t="g" data-id="' + g.id + '"><span class="dot" style="background:' + k.bg + ";color:" + (k.fg || "inherit") + '">' + k.e + '</span><span class="mid"><div class="a">' + esc(k.txt ? lbl(k.txt) : g.categoria) +
+          '</div><div class="b">' + esc(g.hora) + " · " + esc(lbl(g.metodo)) + (g.nota ? " · " + esc(g.nota) : "") + '</div></span><span class="der num" style="color:var(--rose-d)">−' + money(g.valor) + "</span></button>";
       }
       if (it.t === "m") {
         const m = it.o;
@@ -474,28 +514,35 @@
       metodo: nPagos === 1 ? Object.keys(c.pagos)[0] : null,
       dividir: nPagos > 1,
       partes: nPagos > 1 ? Object.assign({}, c.pagos) : {},
+      propina: c && c.propina ? c.propina : 0,
+      propinaMetodo: c && c.propinaMetodo ? c.propinaMetodo : null,
+      conPropina: !!(c && c.propina),
       hora: c ? c.hora : hhmm(Date.now())
     };
     const fecha = c ? fechaForzada : (fechaForzada || (t ? S.meta.activo.fecha : hoyISO()));
     const horaOrig = c ? c.hora : null;
     abrirHoja('<h3>' + (editar ? "Editar carrera" : "Nueva carrera") + '<span class="muted small">' + (fecha === hoyISO() ? "hoy" : fechaLarga(fecha)) + "</span></h3>" +
-      '<div class="chips cuatro" id="cPlat">' + PLATAFORMAS.map((p) => '<button class="chip" data-k="' + p.k + '">' + p.k + "</button>").join("") + "</div>" +
+      '<div class="chips cuatro" id="cPlat">' + PLATAFORMAS.map((p) => '<button class="chip" data-k="' + p.k + '">' + p.n + "</button>").join("") + "</div>" +
       '<div class="monto"><span class="v num" id="cMonto">$0</span><input type="time" id="cHora" value="' + st.hora + '"></div>' +
       '<div class="chips tres" id="cMet"></div>' +
       '<div class="toggle" id="cDivT"><span>Dividir pago <span class="muted small" id="cDivTxt"></span></span><span class="sw" id="cDivSw"></span></div>' +
       '<div id="cSplit"></div>' +
+      '<div class="toggle" id="cPropT"><span>Propina</span><span class="sw" id="cPropSw"></span></div>' +
+      '<div id="cProp" class="split" style="display:none"><div class="row"><span>Valor de la propina</span><input class="num" id="cPropV" inputmode="numeric" placeholder="$0"></div>' +
+      '<div class="chips tres" id="cPropM" style="padding:8px 0"></div></div>' +
       '<div class="teclado" id="cTec">' + ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "⌫"].map((k) => '<button data-k="' + k + '">' + k + "</button>").join("") + "</div>" +
       '<button class="btn btn-dark" id="cOk">Guardar</button>' + (editar ? '<button class="btn btn-ghost danger" id="cDel">Eliminar carrera</button>' : "") + '<button class="btn btn-ghost" id="cNo">Cancelar</button>');
     const total = () => Number(st.monto || 0);
     const metodosDe = () => plat(st.plat).metodos;
-    const cuentaDe = () => metodosDe().find((m) => m.indexOf("Cuenta") === 0) || null; // Cuenta Uber / Cuenta Didi
-    const etiqueta = (m) => (m.indexOf("Cuenta") === 0 ? m + '<span style="display:block;font-size:11px;font-weight:600;opacity:.75">tarjeta o app</span>' : m);
+    const cuentaDe = () => metodosDe().find((m) => m.indexOf("Cuenta") === 0) || null;
+    const chipMet = (m, extra) => '<button class="chip ci" data-k="' + m + '">' + icono(m, 28) + '<span>' + lbl(m) + (m.indexOf("Cuenta") === 0 && !extra ? '<span style="display:block;font-size:11px;font-weight:600;opacity:.75">tarjeta o app</span>' : "") + "</span></button>";
     function ajustarMetodo() {
       const ms = metodosDe();
       if (!st.metodo || ms.indexOf(st.metodo) < 0) {
         const ult = (S.meta.ultMetodoPlat || {})[st.plat];
         st.metodo = ult && ms.indexOf(ult) >= 0 ? ult : "Efectivo";
       }
+      if (!st.propinaMetodo || ms.indexOf(st.propinaMetodo) < 0) st.propinaMetodo = cuentaDe() || "Efectivo";
       Object.keys(st.partes).forEach((m) => { if (ms.indexOf(m) < 0) delete st.partes[m]; });
     }
     function partesValidas() {
@@ -510,31 +557,42 @@
       $$("#cPlat .chip").forEach((b) => b.classList.toggle("on", b.dataset.k === st.plat));
       if (platPintada !== st.plat) {
         platPintada = st.plat;
-        $("#cMet").innerHTML = metodosDe().map((m) => '<button class="chip" data-k="' + m + '">' + etiqueta(m) + "</button>").join("");
+        $("#cMet").className = "chips " + (metodosDe().length === 2 ? "dos" : "tres");
+        $("#cMet").innerHTML = metodosDe().map((m) => chipMet(m)).join("");
         $$("#cMet .chip").forEach((b) => (b.onclick = () => { st.metodo = b.dataset.k; pintarC(); }));
+        $("#cPropM").className = "chips " + (metodosDe().length === 2 ? "dos" : "tres");
+        $("#cPropM").innerHTML = metodosDe().map((m) => chipMet(m, true)).join("");
+        $$("#cPropM .chip").forEach((b) => (b.onclick = () => { st.propinaMetodo = b.dataset.k; pintarC(); }));
         $("#cSplit").innerHTML = "";
       }
       $$("#cMet .chip").forEach((b) => b.classList.toggle("on", !st.dividir && b.dataset.k === st.metodo));
+      $$("#cPropM .chip").forEach((b) => b.classList.toggle("on", b.dataset.k === st.propinaMetodo));
       $("#cMet").style.display = st.dividir ? "none" : "";
       $("#cDivSw").classList.toggle("on", st.dividir);
-      $("#cDivTxt").textContent = cuenta ? "(promo: parte en mano, el resto a " + cuenta + ")" : "(entre efectivo, Nequi…)";
+      $("#cPropSw").classList.toggle("on", st.conPropina);
+      $("#cProp").style.display = st.conPropina ? "" : "none";
+      $("#cDivTxt").textContent = cuenta ? "(promo: parte en mano, el resto a " + lbl(cuenta) + ")" : "(entre efectivo y Nequi)";
       $("#cMonto").textContent = money(total());
       if (st.dividir) {
         const pv = partesValidas();
         if (!$("#cSplit").innerHTML) {
           $("#cSplit").innerHTML = '<div class="split">' + metodosDe().filter((m) => m !== cuenta).map((m) =>
-            '<div class="row"><span>' + m + '</span><input class="num" inputmode="numeric" data-m="' + m + '" placeholder="$0" value="' + (st.partes[m] ? Number(st.partes[m]).toLocaleString("es-CO") : "") + '"></div>').join("") +
-            '<div class="row"><span><b>' + (cuenta || "Falta repartir") + '</b>' + (cuenta ? ' <span class="muted tiny">(el resto)</span>' : "") + '</span><b class="num" id="cResto"></b></div></div>';
+            '<div class="row"><span style="display:flex;align-items:center;gap:8px">' + icono(m, 26) + lbl(m) + '</span><input class="num" inputmode="numeric" data-m="' + m + '" placeholder="$0" value="' + (st.partes[m] ? Number(st.partes[m]).toLocaleString("es-CO") : "") + '"></div>').join("") +
+            '<div class="row"><span style="display:flex;align-items:center;gap:8px">' + (cuenta ? icono(cuenta, 26) + "<b>" + lbl(cuenta) + '</b> <span class="muted tiny">(el resto)</span>' : "<b>Falta repartir</b>") + '</span><b class="num" id="cResto"></b></div></div>';
           $$("#cSplit input").forEach((i) => (i.oninput = () => { const n = digits(i.value); i.value = n ? n.toLocaleString("es-CO") : ""; st.partes[i.dataset.m] = n; pintarC(); }));
         }
         $("#cResto").textContent = money(pv.resto);
         $("#cResto").style.color = pv.resto < 0 || (!cuenta && pv.resto !== 0) ? "var(--rose-d)" : "";
       } else $("#cSplit").innerHTML = "";
-      $("#cOk").textContent = "Guardar " + money(total());
+      const prop = st.conPropina ? st.propina : 0;
+      $("#cOk").textContent = "Guardar " + money(total() + prop) + (prop ? " (con propina)" : "");
       $("#cOk").disabled = total() <= 0;
     }
     $$("#cPlat .chip").forEach((b) => (b.onclick = () => { st.plat = b.dataset.k; pintarC(); }));
     $("#cDivT").onclick = () => { st.dividir = !st.dividir; pintarC(); };
+    $("#cPropT").onclick = () => { st.conPropina = !st.conPropina; pintarC(); if (st.conPropina) setTimeout(() => $("#cPropV").focus(), 50); };
+    $("#cPropV").value = st.propina ? Number(st.propina).toLocaleString("es-CO") : "";
+    $("#cPropV").oninput = (e) => { const n = digits(e.target.value); e.target.value = n ? n.toLocaleString("es-CO") : ""; st.propina = n; pintarC(); };
     $$("#cTec button").forEach((b) => (b.onclick = () => {
       const k = b.dataset.k;
       if (k === "⌫") st.monto = st.monto.slice(0, -1);
@@ -556,13 +614,15 @@
       const d = dia(fecha);
       const obj = c || { id: uid() };
       obj.plataforma = st.plat; obj.valor = v; obj.pagos = pagos; obj.hora = st.hora; obj.t = obj.t || Date.now();
+      if (st.conPropina && st.propina > 0) { obj.propina = st.propina; obj.propinaMetodo = st.propinaMetodo; }
+      else { delete obj.propina; delete obj.propinaMetodo; }
       if (!editar) obj.turno = t && S.meta.activo.fecha === fecha ? t.id : turnoDeHora(d, st.hora);
       else if (obj.hora !== horaOrig) obj.turno = turnoDeHora(d, st.hora) || obj.turno;
       if (!editar) d.carreras.push(obj);
       S.meta.ultPlat = st.plat;
       if (!st.dividir) { S.meta.ultMetodoPlat = S.meta.ultMetodoPlat || {}; S.meta.ultMetodoPlat[st.plat] = st.metodo; }
       vibrar(); cerrarHoja(); await guardarMeta(); await guardarDia(d);
-      toast((editar ? "Carrera actualizada: " : "Carrera guardada: ") + money(v));
+      toast((editar ? "Carrera actualizada: " : "Carrera guardada: ") + money(v + (obj.propina || 0)));
     };
     if (editar) $("#cDel").onclick = () => borrar(fecha, "carreras", c.id, "Carrera eliminada");
     pintarC();
@@ -580,11 +640,12 @@
     const editar = !!g;
     const t = turnoActivo();
     const fecha = g ? fechaForzada : (fechaForzada || (t ? S.meta.activo.fecha : hoyISO()));
-    const st = { cat: g ? g.categoria : "Gasolina", monto: g ? String(g.valor) : "", metodo: g ? g.metodo : S.meta.ultMetodoGasto, hora: g ? g.hora : hhmm(Date.now()) };
+    const st = { cat: g ? g.categoria : "Gasolina", monto: g ? String(g.valor) : "", metodo: g ? g.metodo : (METODOS_GASTO.indexOf(S.meta.ultMetodoGasto) >= 0 ? S.meta.ultMetodoGasto : "Efectivo"), hora: g ? g.hora : hhmm(Date.now()) };
     abrirHoja('<h3>' + (editar ? "Editar gasto" : "Nuevo gasto") + '<span class="muted small">' + (fecha === hoyISO() ? "hoy" : fechaLarga(fecha)) + "</span></h3>" +
-      '<div class="chips" id="gCat">' + CATEGORIAS.map((k) => '<button class="chip" data-k="' + k.k + '">' + k.e + " " + k.k + "</button>").join("") + "</div>" +
+      '<div class="chips" id="gCat">' + CATEGORIAS.map((k) => '<button class="chip" data-k="' + k.k + '">' + (k.cuenta ? "🎟️ " + lbl(k.txt) : k.e + " " + k.k) + "</button>").join("") + "</div>" +
       '<div class="monto"><span class="v num" id="gMonto">$0</span><input type="time" id="gHora" value="' + st.hora + '"></div>' +
-      '<div class="chips tres" id="gMet">' + METODOS_GASTO.map((m) => '<button class="chip" data-k="' + m + '">' + m + "</button>").join("") + "</div>" +
+      '<div class="chips dos" id="gMet">' + METODOS_GASTO.map((m) => '<button class="chip ci" data-k="' + m + '">' + icono(m, 30) + m + "</button>").join("") + "</div>" +
+      '<div class="aviso" id="gPase" style="display:none"></div>' +
       '<div id="gGas" class="grid2" style="margin-top:6px"><div class="field"><label>Valor del galón</label><input class="input num" id="gGal" inputmode="numeric" placeholder="16.190" value="' + (g && g.galon ? Number(g.galon).toLocaleString("es-CO") : "") + '"></div>' +
       '<div class="field"><label>Km desde la última tanqueada</label><input class="input num" id="gKmD" inputmode="decimal" placeholder="320,5" value="' + (g && g.kmDesde ? km1(g.kmDesde) : "") + '"></div></div>' +
       '<div class="field"><label>Nota (opcional)</label><input class="input" id="gNota" placeholder="Ej: almuerzo, cambio de aceite…" value="' + esc(g ? g.nota || "" : "") + '"></div>' +
@@ -594,6 +655,10 @@
       $$("#gCat .chip").forEach((b) => b.classList.toggle("on", b.dataset.k === st.cat));
       $$("#gMet .chip").forEach((b) => b.classList.toggle("on", b.dataset.k === st.metodo));
       $("#gGas").style.display = st.cat === "Gasolina" ? "" : "none";
+      const cp = cat(st.cat).cuenta;
+      $("#gMet").style.display = cp ? "none" : "";
+      $("#gPase").style.display = cp ? "" : "none";
+      if (cp) $("#gPase").textContent = "Se descuenta de tu " + lbl(cp) + ".";
       $("#gMonto").textContent = money(Number(st.monto || 0));
       $("#gOk").textContent = "Guardar " + money(Number(st.monto || 0)); $("#gOk").disabled = !(Number(st.monto) > 0);
     };
@@ -606,11 +671,11 @@
     $("#gOk").onclick = async () => {
       const v = Number(st.monto || 0); if (v <= 0) return;
       const d = dia(fecha); const obj = g || { id: uid() };
-      obj.categoria = st.cat; obj.valor = v; obj.metodo = st.metodo; obj.hora = st.hora; obj.nota = $("#gNota").value.trim();
+      obj.categoria = st.cat; obj.valor = v; obj.metodo = cat(st.cat).cuenta || st.metodo; obj.hora = st.hora; obj.nota = $("#gNota").value.trim();
       obj.galon = st.cat === "Gasolina" ? digits($("#gGal").value) || null : null;
       obj.kmDesde = st.cat === "Gasolina" ? dec($("#gKmD").value) || null : null;
       if (!editar) d.gastos.push(obj);
-      S.meta.ultMetodoGasto = st.metodo;
+      if (!cat(st.cat).cuenta) S.meta.ultMetodoGasto = st.metodo;
       vibrar(); cerrarHoja(); await guardarMeta(); await guardarDia(d);
       toast((editar ? "Gasto actualizado: " : "Gasto guardado: ") + money(v));
     };
@@ -622,38 +687,41 @@
   function saldos() {
     const s = {}; CUENTAS.forEach((k) => (s[k] = 0));
     Object.values(S.dias).forEach((d) => {
-      d.carreras.forEach((c) => Object.keys(c.pagos || {}).forEach((m) => (s[m] = (s[m] || 0) + c.pagos[m])));
+      d.carreras.forEach((c) => {
+        Object.keys(c.pagos || {}).forEach((m) => (s[m] = (s[m] || 0) + c.pagos[m]));
+        if (c.propina && c.propinaMetodo) s[c.propinaMetodo] = (s[c.propinaMetodo] || 0) + c.propina;
+      });
       d.gastos.forEach((g) => (s[g.metodo] = (s[g.metodo] || 0) - g.valor));
       (d.movs || []).forEach((m) => { if (m.de) s[m.de] = (s[m.de] || 0) - m.valor; if (m.a) s[m.a] = (s[m.a] || 0) + m.valor; });
     });
     return s;
   }
-  const cuentaInfo = (k) => ({ "Efectivo": { e: "💵", n: "en la mano" }, "Nequi": { e: "📱", n: "" }, "Daviplata": { e: "📲", n: "" }, "Llave": { e: "🔑", n: "pagos por llave" },
-    "Cuenta Uber": { e: "U", n: "saldo en la app" }, "Cuenta Didi": { e: "D", n: "saldo en la app" } }[k] || { e: "•", n: "" });
+  const cuentaInfo = (k) => ({ "Efectivo": "en la mano", "Nequi": "incluye pagos por llave", "Cuenta Uber": "tarjeta y saldo en Uber", "Cuenta Didi": "tarjeta y saldo en DiDi" }[k] || "");
   function pintarCuentas() {
     const s = saldos();
-    const lista = CUENTAS.concat(Object.keys(s).filter((k) => CUENTAS.indexOf(k) < 0 && Math.round(s[k]) !== 0));
-    const total = lista.reduce((a, k) => a + (s[k] || 0), 0);
+    const extras = Object.keys(s).filter((k) => CUENTAS.indexOf(k) < 0 && Math.round(s[k]) !== 0);
+    const total = CUENTAS.concat(extras).reduce((a, k) => a + (s[k] || 0), 0);
     const hayAjuste = Object.values(S.dias).some((d) => (d.movs || []).some((m) => m.tipo === "ajuste"));
-    let html = '<div class="card"><div class="muted small">Tienes en total</div><div class="big num">' + money(total) + "</div>" +
+    let html = '<div class="card"><div class="muted small">¿Cuánta plata deberías tener?</div><div class="big num">' + money(total) + "</div>" +
+      '<div class="saldo-grid">' + CUENTAS.concat(extras).map((k) =>
+        '<button class="saldo" data-k="' + esc(k) + '">' + icono(k, 34) + '<span><div class="t">' + esc(lbl(k)) + '</div><div class="v num" style="color:' + ((s[k] || 0) < 0 ? "var(--rose-d)" : "inherit") + '">' + money(s[k] || 0) +
+        '</div><div class="tiny muted">' + esc(cuentaInfo(k)) + "</div></span></button>").join("") + "</div>" +
       '<div class="grid2" style="margin-top:12px"><button class="btn btn-sky" id="kMover">⇄ Mover plata</button><button class="btn btn-peach" id="kSacar">Sacar para mí</button></div></div>';
-    if (!hayAjuste) html += '<div class="aviso">Primera vez: toca cada cuenta y en <b>Ajustar saldo</b> pon cuánto tienes hoy (lo que hay en la billetera, en Nequi, lo que dice Uber…). Desde ahí la app suma y resta sola.</div>';
-    html += '<div class="card">' + lista.map((k) => {
-      const i = cuentaInfo(k), p = k.indexOf("Cuenta ") === 0 ? plat(k.slice(7)) : null;
-      return '<button class="item" data-k="' + esc(k) + '"><span class="dot" style="background:' + (p ? p.bg : "var(--card2)") + ";color:" + (p ? p.c : "inherit") + '">' + i.e + '</span><span class="mid"><div class="a">' + esc(k) +
-        '</div><div class="b">' + esc(i.n) + '</div></span><span class="der num" style="color:' + ((s[k] || 0) < 0 ? "var(--rose-d)" : "inherit") + '">' + money(s[k] || 0) + "</span></button>";
-    }).join("") + "</div>" +
-      '<div class="muted tiny" style="padding:0 6px">Uber y Didi te descuentan de la cuenta su comisión de los viajes en efectivo. Mira el saldo en cada app de vez en cuando y corrígelo aquí con Ajustar saldo.</div>';
+    if (!hayAjuste) html += '<div class="aviso">Primera vez: toca cada cuenta y en <b>Ajustar saldo</b> pon cuánto tienes hoy. Desde ahí la app suma y resta sola.</div>';
+    html += '<div class="muted tiny" style="padding:0 6px">Toca una cuenta para ver sus movimientos o corregir el saldo. Uber y DiDi descuentan de la cuenta su comisión de los viajes en efectivo: de vez en cuando mira el saldo en cada app y ajústalo aquí.</div>';
     $("#v-cuentas").innerHTML = html;
-    $$("#v-cuentas .item").forEach((b) => (b.onclick = () => hojaCuenta(b.dataset.k)));
+    $$("#v-cuentas .saldo").forEach((b) => (b.onclick = () => hojaCuenta(b.dataset.k)));
     $("#kMover").onclick = () => hojaMov("mover");
     $("#kSacar").onclick = () => hojaMov("retiro");
   }
   function movimientosDe(k) {
     const out = [];
     Object.values(S.dias).forEach((d) => {
-      d.carreras.forEach((c) => { if (c.pagos && c.pagos[k]) out.push({ f: d.fecha, h: c.hora, t: c.plataforma + " (carrera)", v: c.pagos[k] }); });
-      d.gastos.forEach((g) => { if (g.metodo === k) out.push({ f: d.fecha, h: g.hora, t: g.categoria, v: -g.valor }); });
+      d.carreras.forEach((c) => {
+        if (c.pagos && c.pagos[k]) out.push({ f: d.fecha, h: c.hora, t: plat(c.plataforma).n + " (carrera)", v: c.pagos[k] });
+        if (c.propina && c.propinaMetodo === k) out.push({ f: d.fecha, h: c.hora, t: plat(c.plataforma).n + " (propina)", v: c.propina });
+      });
+      d.gastos.forEach((g) => { if (g.metodo === k) out.push({ f: d.fecha, h: g.hora, t: cat(g.categoria).txt ? lbl(cat(g.categoria).txt) : g.categoria, v: -g.valor }); });
       (d.movs || []).forEach((m) => {
         if (m.de === k) out.push({ f: d.fecha, h: m.hora, t: m.tipo === "retiro" ? "Sacaste para ti" + (m.nota ? " · " + m.nota : "") : "Pasaste a " + m.a, v: -m.valor, mov: m, fecha: d.fecha });
         if (m.a === k) out.push({ f: d.fecha, h: m.hora, t: m.tipo === "ajuste" ? "Ajuste (saldo real: " + money(m.real) + ")" : "Llegó de " + m.de, v: m.valor, mov: m, fecha: d.fecha });
@@ -663,7 +731,7 @@
   }
   function hojaCuenta(k) {
     const s = saldos()[k] || 0; const movs = movimientosDe(k).slice(0, 25);
-    abrirHoja('<h3>' + esc(k) + '<span class="num">' + money(s) + "</span></h3>" +
+    abrirHoja('<h3><span style="display:flex;align-items:center;gap:10px">' + icono(k, 32) + esc(lbl(k)) + '</span><span class="num">' + money(s) + "</span></h3>" +
       '<div class="field"><label>Ajustar saldo: ¿cuánto tienes de verdad ahora?</label><input class="input num" id="kReal" inputmode="numeric" placeholder="' + money(s) + '"></div>' +
       '<div class="grid2"><button class="btn btn-dark" id="kAj">Ajustar</button><button class="btn btn-sky" id="kMv">Mover desde aquí</button></div>' +
       '<div class="card" style="margin:12px 0 0"><h2>Últimos movimientos</h2>' + (movs.length ? movs.map((m, i) =>
@@ -676,10 +744,10 @@
     $("#kAj").onclick = async () => {
       if ($("#kReal").value.trim() === "") { toast("Escribe cuánto tienes de verdad en " + k, true); return; }
       const real = digits($("#kReal").value); const delta = real - (saldos()[k] || 0);
-      if (!delta) { cerrarHoja(); toast(k + " ya estaba exacto"); return; }
+      if (!delta) { cerrarHoja(); toast(lbl(k) + " ya estaba exacto"); return; }
       const d = dia(hoyISO()); d.movs = d.movs || [];
       d.movs.push({ id: uid(), hora: hhmm(Date.now()), tipo: "ajuste", de: "", a: k, valor: delta, real: real, nota: "" });
-      cerrarHoja(); await guardarDia(d); toast(k + " quedó en " + money(real));
+      cerrarHoja(); await guardarDia(d); toast(lbl(k) + " quedó en " + money(real));
     };
     $$("#hojaIn .item[data-i]").forEach((el) => (el.onclick = async () => {
       const m = movs[+el.dataset.i]; if (!confirmar("¿Borrar este movimiento?")) return;
@@ -690,12 +758,13 @@
   function hojaMov(tipo, desde) {
     const st = { de: desde || "Cuenta Uber", a: "Nequi", monto: "" };
     if (tipo === "retiro" && !desde) st.de = "Efectivo";
-    const chips = (id, sel) => '<div class="chips tres" id="' + id + '">' + CUENTAS.map((k) => '<button class="chip' + (k === sel ? " on" : "") + '" data-k="' + k + '">' + k + "</button>").join("") + "</div>";
+    const lista = CUENTAS.indexOf(st.de) < 0 ? CUENTAS.concat([st.de]) : CUENTAS;
+    const chips = (id, sel) => '<div class="chips dos" id="' + id + '">' + lista.map((k) => '<button class="chip ci' + (k === sel ? " on" : "") + '" data-k="' + k + '">' + icono(k, 28) + lbl(k) + "</button>").join("") + "</div>";
     abrirHoja('<h3>' + (tipo === "retiro" ? "Sacar plata para ti" : "Mover plata") + "</h3>" +
       '<div class="field"><label>' + (tipo === "retiro" ? "¿De dónde sale?" : "Desde") + "</label>" + chips("mDe", st.de) + "</div>" +
       (tipo === "mover" ? '<div class="field"><label>Hacia</label>' + chips("mA", st.a) + "</div>" : "") +
       '<div class="monto"><span class="v num" id="mMonto">$0</span></div>' +
-      (tipo === "retiro" ? '<div class="field"><label>¿Para qué? (opcional)</label><input class="input" id="mNota" placeholder="Casa, mercado, pago…"></div>' : '<div class="muted tiny">Ej: Uber te pagó a Nequi, consignaste efectivo, pasaste de Nequi a Daviplata.</div>') +
+      (tipo === "retiro" ? '<div class="field"><label>¿Para qué? (opcional)</label><input class="input" id="mNota" placeholder="Casa, mercado, pago…"></div>' : '<div class="muted tiny">Ej: Uber o DiDi te pagaron a Nequi, o consignaste efectivo en Nequi.</div>') +
       '<div class="teclado" id="mTec">' + ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "⌫"].map((k) => '<button data-k="' + k + '">' + k + "</button>").join("") + "</div>" +
       '<button class="btn btn-dark" id="mOk">Guardar</button><button class="btn btn-ghost" id="mNo">Cancelar</button>');
     const pint = () => { $("#mMonto").textContent = money(Number(st.monto || 0)); $("#mOk").disabled = !(Number(st.monto) > 0); };
@@ -709,7 +778,7 @@
       const d = dia(hoyISO()); d.movs = d.movs || [];
       d.movs.push({ id: uid(), hora: hhmm(Date.now()), tipo: tipo, de: st.de, a: tipo === "mover" ? st.a : "", valor: v, nota: tipo === "retiro" ? $("#mNota").value.trim() : "" });
       cerrarHoja(); await guardarDia(d);
-      toast(tipo === "mover" ? money(v) + " de " + st.de + " a " + st.a : "Sacaste " + money(v) + " de " + st.de);
+      toast(tipo === "mover" ? money(v) + " de " + lbl(st.de) + " a " + lbl(st.a) : "Sacaste " + money(v) + " de " + lbl(st.de));
     };
     pint();
   }
@@ -809,7 +878,7 @@
       '<div class="muted small">Cuando hay señal, la app sube sola lo que registras. Sin señal sigue funcionando normal.</div>' +
       '<div class="field"><label>URL de la hoja (Apps Script)</label><input class="input" id="aUrl" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(c.url) + '"></div>' +
       '<div class="field"><label>Clave</label><input class="input" id="aClave" placeholder="La clave que está en el script" value="' + esc(c.clave) + '"></div>' +
-      '<div class="grid2"><button class="btn btn-sky" id="aProbar">Probar</button><button class="btn btn-dark" id="aSync">Subir ahora</button></div>' +
+      '<div class="grid2"><button class="btn btn-sky" id="aProbar">Probar</button><button class="btn btn-dark" id="aSync">Sincronizar</button></div>' +
       '<div class="small" style="margin-top:10px">' + (pend ? "<b>" + pend + " día" + (pend === 1 ? "" : "s") + "</b> por subir." : "Todo está subido.") +
       (S.meta.ultSync ? ' <span class="muted">Última vez: ' + new Date(S.meta.ultSync).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "</span>" : "") + "</div>" +
       (S.meta.ultError ? '<div class="aviso rosa">' + esc(S.meta.ultError) + "</div>" : "") + "</div>";
@@ -817,17 +886,17 @@
       '<div class="grid2"><button class="btn btn-sky" id="aExp">Descargar copia</button><button class="btn btn-sky" id="aCsv">Descargar Excel (CSV)</button></div>' +
       '<label class="btn btn-ghost" style="margin-top:6px">Restaurar desde una copia<input type="file" id="aImp" accept=".json,application/json" style="display:none"></label></div>';
     html += '<div class="card"><h2>Este celular</h2><div class="small" id="aAlm">' + (DB.ok() ? "Guardando en el celular." : "<b style=\"color:var(--rose-d)\">Este navegador no deja guardar datos (¿modo incógnito?).</b>") + "</div>" +
-      '<div class="muted tiny" style="margin-top:8px">Mis Carreras · versión 2</div></div>';
+      '<div class="muted tiny" style="margin-top:8px">Mis Carreras · versión 3</div></div>';
     $("#v-ajustes").innerHTML = html;
     const leerCfg = () => { S.meta.config = { url: $("#aUrl").value.trim(), clave: $("#aClave").value.trim() }; guardarMeta(); pintarSync(); };
     $("#aUrl").onchange = leerCfg; $("#aClave").onchange = leerCfg;
     $("#aProbar").onclick = async () => {
       leerCfg();
       if (!S.meta.config.url) { toast("Pega primero la URL", true); return; }
-      try { const r = await enviar({ accion: "ping" }); toast(r.ok ? "¡Conectado con la hoja!" : r.error, !r.ok); }
+      try { const r = await enviar({ accion: "ping" }); if (r.parametros) { S.meta.param = r.parametros; guardarMeta(); } toast(r.ok ? (r.parametros ? "¡Conectado con la hoja!" : "Conectado, pero el script está desactualizado: pega la versión 8") : r.error, !r.ok || !r.parametros); }
       catch (e) { toast(navigator.onLine ? "No respondió la hoja. Revisa la URL." : "Sin internet ahora mismo", true); }
     };
-    $("#aSync").onclick = () => { leerCfg(); sincronizar(true); };
+    $("#aSync").onclick = () => { leerCfg(); hojaSubir(); };
     $("#aExp").onclick = exportar; $("#aCsv").onclick = exportarCSV;
     $("#aImp").onchange = importar;
     if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then((p) => { if (p) $("#aAlm") && ($("#aAlm").innerHTML += " El celular no los borrará para liberar espacio."); });
@@ -837,13 +906,13 @@
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texto], { type: tipo })); a.download = nombre;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
-  function exportar() { descargar("mis-carreras-" + hoyISO() + ".json", JSON.stringify({ app: "mis-carreras", v: 2, dias: S.dias, meta: { ultPlat: S.meta.ultPlat } }), "application/json"); }
+  function exportar() { descargar("mis-carreras-" + hoyISO() + ".json", JSON.stringify({ app: "mis-carreras", v: 3, dias: S.dias, meta: { ultPlat: S.meta.ultPlat } }), "application/json"); }
   function exportarCSV() {
-    const filas = [["Fecha", "Hora", "Tipo", "Plataforma/Categoría", "Valor"].concat(METODOS).concat(["Nota"])];
+    const filas = [["Fecha", "Hora", "Tipo", "Plataforma/Categoría", "Valor", "Propina"].concat(METODOS.map(lbl)).concat(["Nota"])];
     Object.values(S.dias).sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach((d) => {
-      d.carreras.forEach((c) => filas.push([d.fecha, c.hora, "Carrera", c.plataforma, c.valor].concat(METODOS.map((m) => c.pagos[m] || "")).concat([""])));
-      d.gastos.forEach((g) => filas.push([d.fecha, g.hora, "Gasto", g.categoria, g.valor].concat(METODOS.map((m) => (m === g.metodo ? -g.valor : ""))).concat([g.nota || ""])));
-      (d.movs || []).forEach((x) => filas.push([d.fecha, x.hora, x.tipo === "ajuste" ? "Ajuste" : x.tipo === "retiro" ? "Retiro" : "Movimiento", x.de ? x.de + (x.a ? " → " + x.a : "") : x.a, x.valor].concat(METODOS.map((m) => (m === x.de ? -x.valor : m === x.a ? x.valor : ""))).concat([x.nota || ""])));
+      d.carreras.forEach((c) => filas.push([d.fecha, c.hora, "Carrera", plat(c.plataforma).n, c.valor, c.propina || ""].concat(METODOS.map((m) => ((c.pagos[m] || 0) + (c.propinaMetodo === m ? c.propina || 0 : 0)) || "")).concat([""])));
+      d.gastos.forEach((g) => filas.push([d.fecha, g.hora, "Gasto", cat(g.categoria).txt ? lbl(cat(g.categoria).txt) : g.categoria, g.valor, ""].concat(METODOS.map((m) => (m === g.metodo ? -g.valor : ""))).concat([g.nota || ""])));
+      (d.movs || []).forEach((x) => filas.push([d.fecha, x.hora, x.tipo === "ajuste" ? "Ajuste" : x.tipo === "retiro" ? "Retiro" : "Movimiento", lbl(x.de ? x.de + (x.a ? " → " + x.a : "") : x.a), x.valor, ""].concat(METODOS.map((m) => (m === x.de ? -x.valor : m === x.a ? x.valor : ""))).concat([x.nota || ""])));
     });
     descargar("mis-carreras-" + hoyISO() + ".csv", "﻿" + filas.map((f) => f.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"), "text/csv");
   }
@@ -877,20 +946,22 @@
   }
   async function sincronizar(manual) {
     const c = S.meta.config;
-    if (!c.url || !c.clave) { if (manual) toast("Primero pega la URL y la clave de la hoja", true); return; }
-    if (!navigator.onLine) { if (manual) toast("Sin internet: se sube cuando vuelva la señal"); pintarSync(); return; }
-    if (sincronizando) return;
+    if (!c.url || !c.clave) { if (manual) toast("Primero pega la URL y la clave de la hoja", true); return { ok: false, msg: "Falta la URL o la clave (Ajustes)." }; }
+    if (!navigator.onLine) { if (manual) toast("Sin internet: se sube cuando vuelva la señal"); pintarSync(); return { ok: false, msg: "Sin internet ahora mismo. Se sube sola cuando vuelva la señal." }; }
+    if (sincronizando) return { ok: false, msg: "Ya se está subiendo, espera un momento." };
     const pend = pendientes().sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 15);
-    if (!pend.length) { if (manual) toast("Todo está subido"); return; }
+    if (!pend.length) { if (manual) toast("Todo está subido"); return { ok: true, msg: "Todo está en la hoja." }; }
     sincronizando = true; pintarSync();
     try {
       const enviados = pend.map((d) => ({ fecha: d.fecha, rev: d.rev,
-        carreras: d.carreras.map((x) => ({ id: x.id, hora: x.hora, plataforma: x.plataforma, valor: x.valor, pagos: x.pagos, turno: x.turno })),
+        carreras: d.carreras.map((x) => ({ id: x.id, hora: x.hora, plataforma: x.plataforma, valor: x.valor, pagos: x.pagos, turno: x.turno, propina: x.propina || 0, propinaMetodo: x.propinaMetodo || "" })),
         gastos: d.gastos.map((x) => ({ id: x.id, hora: x.hora, categoria: x.categoria, valor: x.valor, metodo: x.metodo, galon: x.galon, kmDesde: x.kmDesde, nota: x.nota })),
         turnos: d.turnos.map((x) => ({ id: x.id, inicio: x.inicio, fin: x.fin, kmDia: x.kmDia, kmlDia: x.kmlDia })),
         movs: (d.movs || []).map((x) => ({ id: x.id, hora: x.hora, tipo: x.tipo, de: x.de, a: x.a, valor: x.valor, real: x.real, nota: x.nota })) }));
       const r = await enviar({ accion: "sync", dias: enviados });
       if (!r.ok) throw new Error(r.error || "La hoja no aceptó los datos");
+      if (r.parametros) S.meta.param = r.parametros;
+      S.meta.scriptViejo = !r.parametros;
       let errores = 0;
       for (const res of r.dias || []) {
         const d = S.dias[res.fecha]; if (!d) continue;
@@ -902,11 +973,84 @@
       await guardarMeta();
       if (manual) toast(errores ? "Subido, pero " + errores + " día(s) con problema" : "Subido a la hoja", !!errores);
       sincronizando = false;
-      if (!errores && pendientes().length) setTimeout(() => sincronizar(false), 500);
+      if (!errores && pendientes().length) { const mas = await sincronizar(false); return mas || { ok: true }; }
+      return { ok: !errores, msg: errores ? errores + " día(s) no subieron." : "Listo, todo quedó en la hoja." };
     } catch (e) {
-      S.meta.ultError = e && e.name === "AbortError" ? "La hoja tardó mucho en responder. Se reintenta solo." : (e && e.message && !/fetch|network|Load failed/i.test(e.message) ? e.message : "No se pudo conectar. Se reintenta solo cuando haya señal.");
+      S.meta.ultError = e && e.name === "AbortError" ? "La hoja tardó mucho en responder. Se reintenta solo." : (e && e.message && !/fetch|network|Load failed|JSON|Unexpected/i.test(e.message) ? e.message : "No se pudo conectar con la hoja. Revisa en Ajustes que la URL sea la de \"Sincronizar app\" y que el acceso sea \"Cualquier persona\".");
       await guardarMeta(); if (manual) toast(S.meta.ultError, true);
+      return { ok: false, msg: S.meta.ultError };
     } finally { sincronizando = false; pintar(); }
+  }
+
+  // ---------- Corte parcial (solo consulta: no guarda nada) ----------
+  function hojaCorte(fecha) {
+    const d = dia(fecha); const r = calcular([d]);
+    const gastosVarios = d.gastos.filter((g) => g.categoria !== "Gasolina").reduce((a, g) => a + g.valor, 0);
+    const P = S.meta.param || {};
+    const kmTurnos = d.turnos.reduce((a, t) => Math.max(a, t.kmDia || 0), 0);
+    abrirHoja('<h3>Corte parcial<span class="muted small">' + (fecha === hoyISO() ? "hoy" : fechaLarga(fecha)) + "</span></h3>" +
+      '<div class="muted small" style="margin-bottom:8px">Solo es una consulta: no guarda nada ni cierra el turno.</div>' +
+      '<div class="field"><label>¿Cuántos km lleva el carro hoy?</label><input class="input num" id="xKm" inputmode="decimal" placeholder="' + (kmTurnos ? "más de " + km1(kmTurnos) : "Ej: 85,4") + '" style="font-size:26px;font-weight:750"></div>' +
+      '<div class="grid2"><div class="field"><label>Km por galón</label><input class="input num" id="xKg" inputmode="decimal" value="' + (P.kmGal ? km1(P.kmGal) : "") + '" placeholder="40"></div>' +
+      '<div class="field"><label>Precio del galón</label><input class="input num" id="xGl" inputmode="numeric" value="' + (P.galon ? Number(P.galon).toLocaleString("es-CO") : "") + '" placeholder="16.270"></div></div>' +
+      '<div class="muted tiny" id="xFuente" style="margin:-4px 2px 10px">' + (P.kmGal ? "De tu hoja: promedio de " + P.dias + " días recientes. Actualizado " + new Date(P.actualizado).toLocaleDateString("es-CO", { day: "numeric", month: "short" }) + "." : "Aún no hay datos de la hoja: escribe tu km por galón y el precio, o sincroniza con señal.") + "</div>" +
+      '<div id="xRes"></div><button class="btn btn-ghost" id="xNo">Cerrar</button>');
+    const calc = () => {
+      const km = dec($("#xKm").value), kg = dec($("#xKg").value), gl = digits($("#xGl").value), ah = (P.ahorroKm || 250);
+      if (!km || !kg || !gl) { $("#xRes").innerHTML = '<div class="vacio">Escribe los km para ver cómo vas.</div>'; return; }
+      const gasolina = km / kg * gl, ahorro = km * ah, neto = r.ing - gasolina - ahorro - gastosVarios;
+      const fila = (t, v, col) => '<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>' + t + '</span><b class="num"' + (col ? ' style="color:' + col + '"' : "") + ">" + v + "</b></div>";
+      $("#xRes").innerHTML = '<div class="card" style="margin:0 0 10px">' +
+        fila("Ingresos de hoy", money(r.ing)) +
+        fila("Gasolina estimada <span class='muted tiny'>(" + km1(km / kg) + " gal)</span>", "−" + money(gasolina), "var(--rose-d)") +
+        fila("Ahorro mantenimiento <span class='muted tiny'>($" + ah + "/km)</span>", "−" + money(ahorro), "var(--rose-d)") +
+        (gastosVarios ? fila("Gastos varios", "−" + money(gastosVarios), "var(--rose-d)") : "") +
+        '<div class="row" style="padding-top:12px"><span><b>Ganancia neta parcial</b></span><span class="big num" style="font-size:28px;color:' + (neto < 0 ? "var(--rose-d)" : "var(--mint-d)") + '">' + money(neto) + "</span></div>" +
+        '<div class="grid3" style="margin-top:10px"><div class="stat bg-sky"><div class="t">Ingreso/km</div><div class="v num" style="font-size:15px">' + money(r.ing / km) + '</div></div>' +
+        '<div class="stat bg-mint"><div class="t">Neto/km</div><div class="v num" style="font-size:15px">' + money(neto / km) + '</div></div>' +
+        '<div class="stat bg-lav"><div class="t">Neto/hora</div><div class="v num" style="font-size:15px">' + (r.horas >= 0.25 ? money(neto / r.horas) : "–") + "</div></div></div></div>";
+    };
+    ["#xKm", "#xKg", "#xGl"].forEach((sel) => ($(sel).oninput = calc));
+    $("#xGl").addEventListener("input", (e) => { const n = digits(e.target.value); e.target.value = n ? n.toLocaleString("es-CO") : ""; });
+    $("#xNo").onclick = cerrarHoja;
+    calc(); setTimeout(() => $("#xKm").focus(), 250);
+    // Con señal, trae los datos más recientes de la hoja (sin bloquear)
+    const c = S.meta.config;
+    if (c.url && c.clave && navigator.onLine) enviar({ accion: "parametros" }).then((res) => {
+      if (!res || !res.ok || !res.parametros || !res.parametros.kmGal) return;
+      S.meta.param = res.parametros; guardarMeta();
+      if ($("#xKg") && !$("#xKg").dataset.tocado) { $("#xKg").value = km1(res.parametros.kmGal); $("#xGl").value = Number(res.parametros.galon).toLocaleString("es-CO"); }
+      if ($("#xFuente")) $("#xFuente").textContent = "De tu hoja: promedio de " + res.parametros.dias + " días recientes. Actualizado ahora.";
+      calc();
+    }).catch(() => {});
+    $("#xKg").addEventListener("input", (e) => (e.target.dataset.tocado = "1"));
+    $("#xGl").addEventListener("input", () => ($("#xKg").dataset.tocado = "1"));
+  }
+
+  // ---------- Botón "Subir a la hoja" con vista previa ----------
+  function hojaSubir() {
+    const c = S.meta.config;
+    if (!c.url || !c.clave) { toast("Primero conecta la hoja en Ajustes", true); irA("ajustes"); return; }
+    const pend = pendientes().sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const filas = pend.map((d) => { const r = calcular([d]);
+      return '<div class="item"><span class="mid"><div class="a" style="text-transform:capitalize">' + fechaLarga(d.fecha) + '</div><div class="b">' + r.n + " carreras · gastos " + money(r.gas) +
+        (d.syncError ? ' · <span style="color:var(--rose-d)">' + esc(d.syncError) + "</span>" : "") + '</div></span><span class="der num">' + money(r.ing) + "</span></div>"; }).join("");
+    abrirHoja('<h3>Subir a la hoja de UBER</h3>' +
+      (pend.length ? '<div class="muted small" style="margin-bottom:8px">Estos días tienen cambios que aún no están en la hoja. Puedes subirlos las veces que quieras: no se duplican.</div><div class="card" style="margin:0">' + filas + "</div>"
+        : '<div class="aviso" style="background:var(--mint);color:var(--mint-d)">Todo está en la hoja ✓</div>') +
+      '<div id="sRes"></div>' +
+      (pend.length ? '<button class="btn btn-dark" id="sOk" style="margin-top:12px">Subir ' + pend.length + " día" + (pend.length === 1 ? "" : "s") + "</button>" : "") +
+      '<button class="btn btn-ghost" id="sNo">Cerrar</button>');
+    $("#sNo").onclick = cerrarHoja;
+    if (pend.length) $("#sOk").onclick = async () => {
+      const b = $("#sOk"); b.disabled = true; b.textContent = "Subiendo…";
+      const r = await sincronizar(false);
+      const resto = pendientes().length;
+      $("#sRes").innerHTML = '<div class="aviso' + (r && r.ok && !resto ? '" style="background:var(--mint);color:var(--mint-d)' : " rosa") + '">' +
+        esc(r && r.ok && !resto ? "Listo: todo quedó en la hoja ✓" : (r && r.msg) || "No se pudo subir.") + "</div>" +
+        (S.meta.scriptViejo && r && r.ok ? '<div class="aviso">Subió, pero el script de la hoja está desactualizado: pega la versión 8 para tener propinas y el corte parcial.</div>' : "");
+      b.textContent = resto ? "Reintentar (" + resto + ")" : "Subido ✓"; b.disabled = !resto;
+    };
   }
   function pintarSync() {
     const p = $("#syncPill"); const c = S.meta.config; const n = pendientes().length;
@@ -944,11 +1088,60 @@
     return d;
   }
 
+  // Versión 3: "Llave" pasa a Nequi. Antes de tocar nada se guarda una copia
+  // completa en el celular. Los ajustes de saldo de Nequi se recalculan para
+  // que Nequi quede exactamente en lo que tú verificaste cada vez.
+  async function migrarV3() {
+    if ((S.meta.datosV || 0) >= 3) return;
+    try { await DB.guardarClave("respaldo-antes-v3", JSON.parse(JSON.stringify({ fecha: Date.now(), dias: S.dias, meta: S.meta }))); } catch (e) {}
+    const cambiados = new Set();
+    const mapa = (k) => (k === "Llave" ? "Nequi" : k);
+    Object.values(S.dias).forEach((d) => {
+      d.carreras.forEach((c) => {
+        if (c.pagos && c.pagos.Llave) { c.pagos.Nequi = (c.pagos.Nequi || 0) + c.pagos.Llave; delete c.pagos.Llave; cambiados.add(d.fecha); }
+        if (c.propinaMetodo === "Llave") { c.propinaMetodo = "Nequi"; cambiados.add(d.fecha); }
+      });
+      d.gastos.forEach((g) => { if (g.metodo === "Llave") { g.metodo = "Nequi"; cambiados.add(d.fecha); } });
+      (d.movs || []).forEach((m) => {
+        if (m.de === "Llave" || m.a === "Llave") { m.de = mapa(m.de); m.a = mapa(m.a); cambiados.add(d.fecha); }
+        if (m.tipo === "mover" && m.de && m.de === m.a) { m.valor = 0; }
+      });
+    });
+    if (cambiados.size) {
+      // Recalcular los ajustes de Nequi en orden de tiempo
+      const ev = [];
+      Object.values(S.dias).forEach((d) => {
+        d.carreras.forEach((c) => ev.push({ f: d.fecha, h: c.hora, o: 0, v: (c.pagos.Nequi || 0) + (c.propinaMetodo === "Nequi" ? c.propina || 0 : 0) }));
+        d.gastos.forEach((g) => { if (g.metodo === "Nequi") ev.push({ f: d.fecha, h: g.hora, o: 0, v: -g.valor }); });
+        (d.movs || []).forEach((m) => {
+          if (m.tipo === "ajuste" && m.a === "Nequi") ev.push({ f: d.fecha, h: m.hora, o: 1, aj: m, dia: d.fecha });
+          else ev.push({ f: d.fecha, h: m.hora, o: 0, v: (m.a === "Nequi" ? m.valor : 0) - (m.de === "Nequi" ? m.valor : 0) });
+        });
+      });
+      ev.sort((a, b) => (a.f + a.h + a.o).localeCompare(b.f + b.h + b.o));
+      let bal = 0;
+      ev.forEach((e) => {
+        if (e.aj && typeof e.aj.real === "number") { const nuevo = e.aj.real - bal; if (nuevo !== e.aj.valor) { e.aj.valor = nuevo; cambiados.add(e.dia); } bal = e.aj.real; }
+        else bal += e.v || 0;
+      });
+      for (const f of cambiados) {
+        const d = S.dias[f]; d.movs = (d.movs || []).filter((m) => m.valor !== 0 || m.tipo === "ajuste");
+        d.rev = (d.rev || 0) + 1;
+        try { await DB.guardar(JSON.parse(JSON.stringify(d))); } catch (e) {}
+      }
+    }
+    S.meta.datosV = 3;
+    if (S.meta.ultMetodoPlat) Object.keys(S.meta.ultMetodoPlat).forEach((p) => { if (["Llave", "Daviplata", "Tarjeta", "Saldo app"].indexOf(S.meta.ultMetodoPlat[p]) >= 0) S.meta.ultMetodoPlat[p] = "Efectivo"; });
+    if (["Llave", "Daviplata", "Tarjeta"].indexOf(S.meta.ultMetodoGasto) >= 0) S.meta.ultMetodoGasto = "Efectivo";
+    await guardarMeta();
+  }
+
   // ================= Arranque =================
   async function iniciar() {
     await DB.abrir();
     try { const m = await DB.meta(); if (m) S.meta = Object.assign(S.meta, m); } catch (e) {}
     try { (await DB.todos()).forEach((d) => (S.dias[d.fecha] = migrar(d))); } catch (e) {}
+    try { await migrarV3(); } catch (e) {}
     pintar();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
