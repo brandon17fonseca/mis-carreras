@@ -110,7 +110,26 @@
   .saldo{background:var(--card2);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
   .saldo .v{font-size:21px;font-weight:780;letter-spacing:-.4px}
   .saldo .t{font-size:13px;color:var(--soft);font-weight:650}
-  .subir{display:flex;align-items:center;gap:12px}
+  .subir{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  .list-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);gap:10px}
+  .list-row:last-child{border-bottom:0}
+  .tag{font-size:11px;font-weight:700;border-radius:8px;padding:3px 7px;white-space:nowrap}
+  .bar-row.low .bar i{background:var(--rose-d);opacity:.8}
+  .bar-row.empty{opacity:.35}
+  .heat{display:grid;grid-template-columns:62px repeat(5,1fr);gap:4px;font-size:11.5px}
+  .heat div{border-radius:8px;padding:8px 1px;text-align:center}
+  .heat .h{color:var(--soft);font-weight:650;padding:4px 0}
+  .heat .d{text-align:left;font-weight:650;padding-left:2px}
+  .months{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+  .months button{white-space:nowrap;background:var(--card);border-radius:999px;padding:8px 14px;font-weight:650;color:var(--soft)}
+  .months button.on{background:var(--ink);color:#121419}
+  .finding{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .finding:last-child{border-bottom:0}
+  .finding b{flex:0 0 26px;height:26px;border-radius:50%;background:var(--butter);color:var(--butter-d);display:flex;align-items:center;justify-content:center;font-size:13px}
+  .mini-table{width:100%;border-collapse:collapse;font-size:14px}
+  .mini-table th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--soft);text-align:right;font-weight:650;padding:4px 2px}
+  .mini-table th:first-child,.mini-table td:first-child{text-align:left}
+  .mini-table td{text-align:right;padding:9px 2px;border-top:1px solid var(--line)}
   .subir .txt{flex:1;min-width:0}
   .chips.cuatro{display:grid;grid-template-columns:repeat(4,1fr)} .chips.tres{display:grid;grid-template-columns:repeat(3,1fr)}
   .chips.cuatro .chip,.chips.tres .chip{padding:10px 4px;text-align:center}
@@ -365,13 +384,13 @@
     const nPend = pendientes().length;
     html += '<div class="card subir"><div class="txt"><b>' + (nPend ? nPend + " día" + (nPend === 1 ? "" : "s") + " por subir" : S.meta.config.url ? "Todo está en la hoja ✓" : "La hoja no está conectada") + '</b><div class="muted tiny">' +
       (S.meta.ultSync ? "Última vez: " + new Date(S.meta.ultSync).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "Aún no se ha subido nada") +
-      '</div></div><button class="btn ' + (nPend ? "btn-dark" : "btn-ghost") + '" id="bSubir" style="width:auto;min-height:44px;padding:10px 14px;font-size:15px">Sincronizar con Google Sheets</button></div>';
+      '</div></div><button class="btn ' + (nPend ? "btn-dark" : "btn-sky") + '" id="bSubir" style="min-height:46px;font-size:16px">⇅ Sincronizar con Google Sheets</button></div>';
     html += '<div class="card"><div class="row"><h2 style="margin:0">' + (fecha === hoyISO() ? "Hoy" : "Turno del " + fechaLarga(fecha)) + '</h2><span class="muted small">' + r.n + " carrera" + (r.n === 1 ? "" : "s") + "</span></div>" +
       '<div class="row" style="margin:6px 0 12px;align-items:flex-end"><div><div class="muted small">Ingresos</div><div class="big num">' + money(r.ing) + "</div></div>" +
       '<div style="text-align:right"><div class="muted small">Ingresos − gastos</div><div class="num" style="font-size:20px;font-weight:750;color:' + (r.ing - r.gas < 0 ? "var(--rose-d)" : "var(--mint-d)") + '">' + money(r.ing - r.gas) + "</div></div></div>" +
       '<div class="grid3"><div class="stat bg-sky"><div class="t">Por hora</div><div class="v num" style="font-size:16px">' + (r.horas >= 0.25 ? money(r.ing / r.horas) : "–") + '</div></div>' +
       '<div class="stat bg-lav"><div class="t">Horas</div><div class="v num" style="font-size:16px">' + horasTxt(r.horas) + '</div></div>' +
-      '<div class="stat bg-peach"><div class="t">Gastos</div><div class="v num" style="font-size:16px">' + money(r.gas) + "</div></div></div></div>";
+      '<div class="stat bg-peach"><div class="t">Gastos</div><div class="v num" style="font-size:16px">' + money(r.gas) + "</div></div></div>" + bloqueNeto(fecha) + "</div>";
     // lo que entró hoy a cada cuenta
     const met = CUENTAS.map((m) => ({ m, v: (r.met[m] || 0) - (r.metGas[m] || 0) })).filter((x) => x.v);
     const tot = saldos(); const totGen = Object.keys(tot).reduce((a, k) => a + tot[k], 0);
@@ -789,10 +808,11 @@
     let html = '<div class="card"><div class="row"><h2 style="margin:0">Tus días</h2><button class="btn-ghost small" id="hNuevo" style="min-height:36px">+ Otro día</button></div>';
     if (!lista.length) html += '<div class="vacio">Aquí vas a ver cada día que trabajes.</div>';
     html += lista.map((d) => {
-      const r = calcular([d]); const pend = (d.rev || 0) > (d.syncRev || 0);
+      const r = calcular([d]); const pend = (d.rev || 0) > (d.syncRev || 0); const nd = numerosDia(d.fecha);
       return '<button class="item" data-f="' + d.fecha + '"><span class="dot bg-sky" style="flex-direction:column;font-size:11px;line-height:1.05">' + d.fecha.slice(8) + "<span style=\"font-weight:600\">" + ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][+d.fecha.slice(5, 7) - 1] + "</span></span>" +
         '<span class="mid"><div class="a" style="text-transform:capitalize">' + fechaLarga(d.fecha) + '</div><div class="b">' + r.n + " carreras · " + horasTxt(r.horas) + (r.gas ? " · gastos " + money(r.gas) : "") +
-        (d.syncError ? ' · <span style="color:var(--rose-d)">no subió</span>' : pend ? " · pendiente" : "") + '</div></span><span class="der num">' + money(r.ing) + "</span></button>";
+        (d.syncError ? ' · <span style="color:var(--rose-d)">no subió</span>' : pend ? " · pendiente" : "") + '</div></span><span class="der num">' + money(r.ing) +
+        (nd && nd.fuente === "hoja" ? '<div class="tiny" style="color:var(--mint-d);font-weight:700">neto ' + money(nd.neto) + "</div>" : "") + "</span></button>";
     }).join("");
     $("#v-historial").innerHTML = html + "</div>";
     $$("#v-historial .item").forEach((b) => (b.onclick = () => hojaDia(b.dataset.f)));
@@ -808,6 +828,7 @@
       '<div class="grid3"><div class="stat bg-mint"><div class="t">Ingresos</div><div class="v num" style="font-size:16px">' + money(r.ing) + '</div></div>' +
       '<div class="stat bg-lav"><div class="t">Horas</div><div class="v num" style="font-size:16px">' + horasTxt(r.horas) + '</div></div>' +
       '<div class="stat bg-peach"><div class="t">Gastos</div><div class="v num" style="font-size:16px">' + money(r.gas) + "</div></div></div>" +
+      bloqueNeto(fecha) +
       (d.syncError ? '<div class="aviso rosa">No subió a la hoja: ' + esc(d.syncError) + "</div>" : "") +
       '<div class="grid3" style="margin:12px 0"><button class="btn btn-dark" id="dC" style="font-size:15px">+ Carrera</button><button class="btn btn-peach" id="dG" style="font-size:15px">+ Gasto</button><button class="btn btn-sky" id="dT" style="font-size:15px">+ Turno</button></div>' +
       '<div class="card" style="margin:0" id="dLista">' + listaRegistros(d, true) + "</div>" +
@@ -817,6 +838,119 @@
     $("#dT").onclick = () => hojaTurno(fecha, null);
     $("#dNo").onclick = cerrarHoja;
     enlazarLista($("#dLista"), fecha);
+  }
+
+  // ================= Datos que vienen de la hoja =================
+  // Gasolina, ahorro y neto del día: de la hoja si ya subió; si no, estimados con la misma fórmula.
+  function numerosDia(fecha) {
+    const d = S.dias[fecha]; const r = d ? calcular([d]) : null;
+    const h = (S.meta.hojaDias || {})[fecha];
+    const subido = d ? (d.rev || 0) <= (d.syncRev || 0) : true;
+    if (h && (subido || !d)) return { fuente: "hoja", ingreso: h.ingreso, gasolina: h.gasolina, ahorro: h.ahorro, gastos: h.gastos, neto: h.neto, km: h.km };
+    if (!r) return null;
+    const P = S.meta.param || {};
+    const km = d.turnos.reduce((a, t) => Math.max(a, t.kmDia || 0), 0);
+    const tKml = d.turnos.filter((t) => t.kmDia === km && t.kmlDia)[0];
+    const galon = P.galon || 0;
+    let gasolina = 0;
+    if (km && galon) gasolina = tKml ? km / (tKml.kmlDia * 3.785) * galon : (P.kmGal ? km / P.kmGal * galon : 0);
+    const ahorro = km * (P.ahorroKm || 250);
+    const gastos = d.gastos.filter((g) => g.categoria !== "Gasolina").reduce((a, g) => a + g.valor, 0);
+    return { fuente: km && galon ? "estimado" : "sin datos", ingreso: r.ing, gasolina, ahorro, gastos, neto: r.ing - gasolina - ahorro - gastos, km };
+  }
+  function bloqueNeto(fecha) {
+    const n = numerosDia(fecha);
+    if (!n || (!n.ingreso && !n.gasolina)) return "";
+    const fila = (t, v, col) => '<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="small">' + t + '</span><b class="num"' + (col ? ' style="color:' + col + '"' : "") + ">" + v + "</b></div>";
+    return '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">' +
+      '<div class="row"><span class="muted tiny" style="text-transform:uppercase;letter-spacing:.4px;font-weight:700">' + (n.fuente === "hoja" ? "Según tu hoja" : n.fuente === "estimado" ? "Estimado (aún no sube a la hoja)" : n.km ? "Sincroniza con la hoja para calcular la gasolina" : "Al cerrar turno con los km se calcula la gasolina") + "</span></div>" +
+      fila("⛽ Gasolina" + (n.km ? ' <span class="muted tiny">(' + km1(n.km) + " km)</span>" : ""), n.gasolina ? "−" + money(n.gasolina) : "–", "var(--rose-d)") +
+      fila("🛠️ Ahorro mantenimiento", n.ahorro ? "−" + money(n.ahorro) : "–", "var(--rose-d)") +
+      (n.gastos ? fila("🧾 Gastos varios", "−" + money(n.gastos), "var(--rose-d)") : "") +
+      '<div class="row" style="padding-top:8px"><b>Neto del día</b><b class="num" style="font-size:20px;color:' + (n.neto < 0 ? "var(--rose-d)" : "var(--mint-d)") + '">' + money(n.neto) + "</b></div></div>";
+  }
+
+  // ================= Panel de la hoja (AC:AV) =================
+  const P4 = { hoja: null, cargando: false };
+  async function cargarPanel(hoja, silencioso) {
+    const c = S.meta.config;
+    if (!c.url || !c.clave || !navigator.onLine) return false;
+    P4.cargando = true; if (!silencioso && vista === "resumen") pintarResumen();
+    try {
+      const r = await enviar({ accion: "panel", hoja: hoja || null, fecha: hoyISO() });
+      if (r && r.ok && r.resumen && r.resumen.hoja) {
+        S.meta.paneles = S.meta.paneles || {}; S.meta.paneles[r.resumen.hoja] = { resumen: r.resumen, actualizado: Date.now() };
+        S.meta.hojaDias = Object.assign(S.meta.hojaDias || {}, r.dias || {});
+        P4.hoja = r.resumen.hoja; await guardarMeta();
+        return true;
+      }
+      if (r && r.ok && !r.resumen) S.meta.scriptViejo = true;
+      return false;
+    } catch (e) { return false; }
+    finally { P4.cargando = false; if (vista === "resumen") pintarResumen(); if (vista === "hoy") pintarHoy(); }
+  }
+  const coloresP = ["bg-sky", "bg-peach", "bg-mint", "bg-lav", "bg-butter"];
+  const statP = (t, cls) => '<div class="stat ' + cls + '"><div class="t">' + esc(t.titulo) + '</div><div class="v num">' + esc(t.valor || "–") + '</div><div class="n">' + esc(t.nota) + "</div></div>";
+  function panelHTML(r) {
+    const t = r.tarjetas;
+    const principal = '<div class="card"><h2>' + esc(r.hoja) + '</h2><div class="muted small">Utilidad neta real</div><div class="big num" style="color:var(--mint-d)">' + esc(t[2].valor) + "</div>" +
+      '<div class="muted small" style="margin-bottom:12px">' + esc(t[2].nota) + '</div><div class="grid2">' + statP(t[0], "bg-sky") + statP(t[1], "bg-peach") + statP(t[3], "bg-lav") + statP(t[4], "bg-mint") + "</div></div>";
+    const resto = '<div class="card"><h2>Indicadores</h2><div class="grid2">' + t.slice(5).map((x, i) => statP(x, coloresP[i % coloresP.length])).join("") + "</div></div>";
+    const semanas = '<div class="card"><h2>Semanas</h2>' + r.semanas.map((s, i) => {
+      const total = i === r.semanas.length - 1, res = s[8];
+      const tag = res === "Mejor semana" ? '<span class="tag bg-mint" style="color:var(--mint-d)">Mejor</span>' : res === "Peor semana" ? '<span class="tag bg-rose" style="color:var(--rose-d)">Peor</span>' : "";
+      return '<div class="list-row"' + (total ? ' style="font-weight:700"' : "") + '><div><div>' + esc(s[0]) + " " + tag + '</div><div class="muted small">' + esc(s[1]) + " · " + esc(s[2]) + " días · " + esc(s[3]) + ' h</div></div>' +
+        '<div style="text-align:right"><div class="num"><b>' + esc(s[6]) + '</b></div><div class="muted small num">' + (s[7] ? esc(s[7]) + "/h" : "ingreso " + esc(s[4])) + "</div></div></div>";
+    }).join("") + "</div>";
+    const dest = '<div class="card"><h2>Destacados</h2><div class="grid2">' + r.destacados.map((x, i) => statP(x, coloresP[(i + 2) % coloresP.length])).join("") + "</div></div>";
+    const barrasP = (rows) => { const max = Math.max.apply(null, rows.slice(0, -1).map((x) => digits(x[1])).concat([1]));
+      return rows.map((x, i) => i === rows.length - 1 ? '<div class="list-row" style="font-weight:700"><span>' + esc(x[0]) + '</span><span class="num">' + esc(x[1]) + "</span></div>" :
+        '<div class="bar-row"><span>' + esc(x[0]) + '</span><div class="bar"><i style="width:' + (digits(x[1]) / max * 100) + '%"></i></div><span class="num" style="text-align:right">' + esc(x[1]) + "</span></div>").join(""); };
+    const gp = '<div class="card"><h2>¿En qué se va la plata?</h2>' + barrasP(r.gastos) + '</div><div class="card"><h2>Plataformas</h2>' + barrasP(r.plataformas) + "</div>";
+    // análisis
+    const conHoras = r.horas.filter((h) => h.horas > 0);
+    const maxU = Math.max.apply(null, conHoras.map((h) => h.utilH).concat([1]));
+    const ord = conHoras.slice().sort((a, b) => b.utilH - a.utilH);
+    const top = ord.slice(0, 3).map((h) => h.hora), low = ord.length > 3 ? ord.slice(-2).map((h) => h.hora) : [];
+    const horas = '<div class="card"><h2>Utilidad por hora del día</h2>' + (conHoras.length ? '<div class="muted small" style="margin-bottom:8px">Verde: tus 3 mejores horas. Rosa: las que menos dejan.</div>' +
+      r.horas.filter((h) => h.horas > 0).map((h) => { const cls = top.indexOf(h.hora) >= 0 ? "top" : low.indexOf(h.hora) >= 0 ? "low" : "";
+        return '<div class="bar-row ' + cls + '"><span class="num">' + esc(h.hora.replace(" – ", "–")) + '</span><div class="bar"><i style="width:' + Math.max(3, h.utilH / maxU * 100) + '%"></i></div><span class="num" style="text-align:right">' + esc(h.utilHTxt) + "</span></div>"; }).join("")
+      : '<div class="muted">Aún no hay turnos con horario este mes.</div>') + "</div>";
+    const fr = '<div class="card"><h2>Franjas del día</h2><div class="grid2">' + r.franjas.map((f, i) => '<div class="stat ' + ["bg-lav", "bg-butter", "bg-peach", "bg-sky"][i] + '"><div class="t">' + esc(f[0]) + '</div><div class="v num">' + esc(f[4] || "–") +
+      '<span class="small muted">' + (f[4] ? "/h" : "") + '</span></div><div class="n num">' + esc(f[1]) + " · " + esc(f[2]) + "</div></div>").join("") + "</div></div>";
+    const tabla = (titulo, enc, filas) => '<div class="card"><h2>' + titulo + '</h2><table class="mini-table"><tr>' + enc.map((e) => "<th>" + e + "</th>").join("") + "</tr>" +
+      filas.map((f) => "<tr>" + f.map((c) => '<td class="num">' + esc(c || "–") + "</td>").join("") + "</tr>").join("") + "</table></div>";
+    const turnoDia = tabla("Turno 1, 2 y 3", ["", "Veces", "Horas", "Ingr./h", "Util./h"], r.turnoDelDia);
+    const inicio = tabla("Según la hora de inicio", ["Inicio", "Turnos", "Horas", "Util./h"], r.inicioTurno);
+    const dur = tabla("Según la duración", ["Duración", "Turnos", "Horas", "Util./h"], r.duracion.map((x) => [x[0].replace(/\s*\(.*\)/, ""), x[1], x[2], x[3]]));
+    const enDia = tabla("Días con 1, 2 o 3 turnos", ["", "Días", "Horas/día", "Util./día", "Util./h"], r.turnosEnDia);
+    const maxD = Math.max.apply(null, r.diasSemanaNum.concat([1]));
+    const dias = '<div class="card"><h2>Días de la semana</h2><div class="muted small" style="margin-bottom:8px">Utilidad por hora (días trabajados).</div>' +
+      r.diasSemana.map((d, i) => '<div class="bar-row' + (r.diasSemanaNum[i] === maxD && maxD > 1 ? " top" : "") + (digits(d[1]) ? "" : " empty") + '"><span>' + esc(d[0]) + ' <span class="muted small">(' + esc(d[1]) + ')</span></span><div class="bar"><i style="width:' +
+        (r.diasSemanaNum[i] / maxD * 100) + '%"></i></div><span class="num" style="text-align:right">' + (r.diasSemanaNum[i] ? esc(d[5]) : "–") + "</span></div>").join("") + "</div>";
+    const vals = []; r.matriz.forEach((m) => m.valores.slice(0, 4).forEach((v) => v.num > 0 && vals.push(v.num)));
+    const mx = Math.max.apply(null, vals.concat([1])), mn = vals.length ? Math.min.apply(null, vals) : 0;
+    const celda = (v) => { if (!(v.num > 0)) return '<div style="background:var(--card2);color:var(--soft)">–</div>';
+      const k = mx === mn ? 1 : (v.num - mn) / (mx - mn); return '<div class="num" style="background:rgba(127,211,168,' + (0.12 + k * 0.55).toFixed(2) + ')">' + esc(v.txt.replace(/\s/g, "").replace("$", "")) + "</div>"; };
+    const heat = '<div class="card"><h2>¿Qué día y a qué hora?</h2><div class="muted small" style="margin-bottom:10px">Utilidad por hora. Más verde = más rentable.</div><div class="heat"><div class="h"></div>' +
+      ["Madrug.", "Mañana", "Tarde", "Noche"].map((e) => '<div class="h">' + e + "</div>").join("") + '<div class="h">Día</div>' +
+      r.matriz.map((m) => '<div class="d">' + esc(m.dia.slice(0, 3)) + "</div>" + m.valores.map(celda).join("")).join("") + "</div></div>";
+    const hall = r.hallazgos.length ? '<div class="card"><h2>Hallazgos</h2>' + r.hallazgos.map((h, i) => '<div class="finding"><b>' + (i + 1) + "</b><span>" + esc(h) + "</span></div>").join("") + "</div>" : "";
+    return principal + hall + semanas + dest + gp + horas + heat + dias + fr + turnoDia + inicio + dur + enDia + resto;
+  }
+  function pintarPanelHoja() {
+    const pan = S.meta.paneles || {};
+    const nombres = Object.keys(pan);
+    if (!P4.hoja || !pan[P4.hoja]) P4.hoja = nombres.sort((a, b) => (pan[b].actualizado || 0) - (pan[a].actualizado || 0))[0] || null;
+    const p = P4.hoja ? pan[P4.hoja] : null;
+    let html = "";
+    const meses = p ? p.resumen.meses : nombres;
+    if (meses && meses.length) html += '<div class="months">' + meses.map((m) => '<button class="' + (m === P4.hoja ? "on" : "") + '" data-m="' + esc(m) + '">' + esc(m) + "</button>").join("") + "</div>";
+    html += '<div class="row" style="margin:10px 2px 0"><span class="muted tiny">' + (P4.cargando ? "Trayendo datos de la hoja…" : p ? "Actualizado " + new Date(p.actualizado).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "") +
+      '</span><button class="btn-ghost small" id="pRef" style="min-height:34px">↻ Actualizar</button></div>';
+    if (!p) html += '<div class="card"><div class="vacio">' + (S.meta.config.url ? (navigator.onLine ? (S.meta.scriptViejo ? "El script de la hoja está desactualizado: pega la versión 9." : "Toca Actualizar para traer el panel de tu hoja.") : "Sin señal. Cuando haya internet, toca Actualizar.") : "Conecta la hoja en Ajustes para ver aquí su panel.") + "</div></div>";
+    else html += panelHTML(p.resumen);
+    return html;
   }
 
   // ================= RESUMEN =================
@@ -838,17 +972,34 @@
     return claves.map((k) => '<div class="bar-row"><span>' + esc(k) + '</span><div class="bar"><i style="width:' + (obj[k] / max * 100) + '%"></i></div><span class="num" style="text-align:right">' + (fmt || money)(obj[k]) + "</span></div>").join("");
   }
   function pintarResumen() {
+    const fuente = R.fuente || "app";
+    const selector = '<div class="seg" style="margin-top:12px"><button data-f="app" class="' + (fuente === "app" ? "on" : "") + '">Mis carreras</button><button data-f="hoja" class="' + (fuente === "hoja" ? "on" : "") + '">Panel de la hoja</button></div>';
+    if (fuente === "hoja") {
+      $("#v-resumen").innerHTML = selector + pintarPanelHoja();
+      $$("#v-resumen .seg button").forEach((b) => (b.onclick = () => { R.fuente = b.dataset.f; pintarResumen(); }));
+      $$("#v-resumen .months button").forEach((b) => (b.onclick = () => { P4.hoja = b.dataset.m; pintarResumen(); if (!(S.meta.paneles || {})[b.dataset.m]) cargarPanel(b.dataset.m); }));
+      $("#pRef").onclick = () => cargarPanel(P4.hoja);
+      if (!P4.pedido && navigator.onLine && S.meta.config.url) { P4.pedido = true; cargarPanel(P4.hoja, true); }
+      return;
+    }
     const rg = rango();
     const lista = Object.values(S.dias).filter((d) => d.fecha >= rg.a && d.fecha <= rg.b);
     const r = calcular(lista);
-    let html = '<div class="seg" style="margin-top:12px"><button data-m="semana" class="' + (R.modo === "semana" ? "on" : "") + '">Semana</button><button data-m="mes" class="' + (R.modo === "mes" ? "on" : "") + '">Mes</button></div>' +
+    let html = selector + '<div class="seg" style="margin-top:8px"><button data-m="semana" class="' + (R.modo === "semana" ? "on" : "") + '">Semana</button><button data-m="mes" class="' + (R.modo === "mes" ? "on" : "") + '">Mes</button></div>' +
       '<div class="periodo"><button id="rAnt">‹</button><b>' + esc(rg.txt) + '</b><button id="rSig"' + (R.desplaz >= 0 ? ' style="visibility:hidden"' : "") + ">›</button></div>";
     html += '<div class="card"><div class="muted small">Ingresos</div><div class="big num">' + money(r.ing) + '</div><div class="muted small" style="margin-bottom:12px">' + r.n + " carreras en " + r.dias + " día" + (r.dias === 1 ? "" : "s") + "</div>" +
       '<div class="grid2"><div class="stat bg-sky"><div class="t">Por hora</div><div class="v num">' + (r.horas >= 0.25 ? money(r.ing / r.horas) : "–") + '</div><div class="n">' + horasTxt(r.horas) + " manejadas</div></div>" +
       '<div class="stat bg-lav"><div class="t">Por carrera</div><div class="v num">' + (r.n ? money(r.ing / r.n) : "–") + '</div><div class="n">' + (r.horas >= 0.25 ? km1(r.n / r.horas) + " carreras por hora" : "promedio") + "</div></div>" +
       '<div class="stat bg-peach"><div class="t">Gastos</div><div class="v num">' + money(r.gas) + '</div><div class="n">' + (r.ing ? Math.round(r.gas / r.ing * 100) + "% de lo producido" : "") + "</div></div>" +
       '<div class="stat bg-mint"><div class="t">Ingresos − gastos</div><div class="v num">' + money(r.ing - r.gas) + '</div><div class="n">' + (r.km ? km1(r.km) + " km" : "por día: " + (r.dias ? money((r.ing - r.gas) / r.dias) : "–")) + "</div></div></div>" +
-      '<div class="muted tiny" style="margin-top:10px">La utilidad completa (gasolina por km y ahorro) la sigues viendo en la hoja.</div></div>';
+      (function () {
+        const hd = S.meta.hojaDias || {}; let gas = 0, ah = 0, neto = 0, n = 0;
+        Object.keys(hd).forEach((f) => { if (f >= rg.a && f <= rg.b && (hd[f].ingreso || hd[f].neto)) { gas += hd[f].gasolina; ah += hd[f].ahorro; neto += hd[f].neto; n++; } });
+        return n ? '<div class="grid3" style="margin-top:10px"><div class="stat bg-peach"><div class="t">⛽ Gasolina</div><div class="v num" style="font-size:15px">' + money(gas) + '</div></div>' +
+          '<div class="stat bg-lav"><div class="t">Ahorro</div><div class="v num" style="font-size:15px">' + money(ah) + '</div></div>' +
+          '<div class="stat bg-mint"><div class="t">Neto real</div><div class="v num" style="font-size:15px">' + money(neto) + '</div></div></div><div class="muted tiny" style="margin-top:6px">Gasolina, ahorro y neto: de tu hoja (' + n + " día" + (n === 1 ? "" : "s") + ").</div>"
+          : '<div class="muted tiny" style="margin-top:10px">Cuando sincronices, aquí verás la gasolina, el ahorro y el neto real que calcula tu hoja.</div>';
+      })() + "</div>";
     html += '<div class="card"><h2>Por plataforma</h2>' + barras(r.plat, PLATAFORMAS.map((p) => p.k)) + "</div>";
     html += '<div class="card"><h2>Cómo te pagaron</h2>' + barras(r.met, METODOS) + "</div>";
     html += '<div class="card"><h2>Gastos</h2>' + barras(r.cats, CATEGORIAS.map((c) => c.k)) + "</div>";
@@ -862,7 +1013,8 @@
     const ds = {}; [1, 2, 3, 4, 5, 6, 0].forEach((i) => { if (r.dsHor[i] >= 0.5) ds[DIAS[i]] = r.dsIng[i] / r.dsHor[i]; });
     if (Object.keys(ds).length > 1) html += '<div class="card"><h2>Ingreso por hora según el día</h2>' + barras(ds, [1, 2, 3, 4, 5, 6, 0].map((i) => DIAS[i])) + "</div>";
     $("#v-resumen").innerHTML = html;
-    $$("#v-resumen .seg button").forEach((b) => (b.onclick = () => { R.modo = b.dataset.m; R.desplaz = 0; pintarResumen(); }));
+    $$("#v-resumen .seg button[data-m]").forEach((b) => (b.onclick = () => { R.modo = b.dataset.m; R.desplaz = 0; pintarResumen(); }));
+    $$("#v-resumen .seg button[data-f]").forEach((b) => (b.onclick = () => { R.fuente = b.dataset.f; pintarResumen(); }));
     $("#rAnt").onclick = () => { R.desplaz--; pintarResumen(); };
     $("#rSig").onclick = () => { if (R.desplaz < 0) { R.desplaz++; pintarResumen(); } };
   }
@@ -888,14 +1040,14 @@
       '<div class="grid2"><button class="btn btn-sky" id="aExp">Descargar copia</button><button class="btn btn-sky" id="aCsv">Descargar Excel (CSV)</button></div>' +
       '<label class="btn btn-ghost" style="margin-top:6px">Restaurar desde una copia<input type="file" id="aImp" accept=".json,application/json" style="display:none"></label></div>';
     html += '<div class="card"><h2>Este celular</h2><div class="small" id="aAlm">' + (DB.ok() ? "Guardando en el celular." : "<b style=\"color:var(--rose-d)\">Este navegador no deja guardar datos (¿modo incógnito?).</b>") + "</div>" +
-      '<div class="muted tiny" style="margin-top:8px">Mis Carreras · versión 3</div></div>';
+      '<div class="muted tiny" style="margin-top:8px">Mis Carreras · versión 4</div></div>';
     $("#v-ajustes").innerHTML = html;
     const leerCfg = () => { S.meta.config = { url: $("#aUrl").value.trim(), clave: $("#aClave").value.trim() }; guardarMeta(); pintarSync(); };
     $("#aUrl").onchange = leerCfg; $("#aClave").onchange = leerCfg;
     $("#aProbar").onclick = async () => {
       leerCfg();
       if (!S.meta.config.url) { toast("Pega primero la URL", true); return; }
-      try { const r = await enviar({ accion: "ping" }); if (r.parametros) { S.meta.param = r.parametros; guardarMeta(); } toast(r.ok ? (r.parametros ? "¡Conectado con la hoja!" : "Conectado, pero el script está desactualizado: pega la versión 8") : r.error, !r.ok || !r.parametros); }
+      try { const r = await enviar({ accion: "ping" }); if (r.parametros) { S.meta.param = r.parametros; guardarMeta(); } toast(r.ok ? (r.parametros ? "¡Conectado con la hoja!" : "Conectado, pero el script está desactualizado: pega la versión 9") : r.error, !r.ok || !r.parametros); }
       catch (e) { toast(navigator.onLine ? "No respondió la hoja. Revisa la URL." : "Sin internet ahora mismo", true); }
     };
     $("#aSync").onclick = () => { leerCfg(); hojaSubir(); };
@@ -960,9 +1112,11 @@
         gastos: d.gastos.map((x) => ({ id: x.id, hora: x.hora, categoria: x.categoria, valor: x.valor, metodo: x.metodo, galon: x.galon, kmDesde: x.kmDesde, nota: x.nota })),
         turnos: d.turnos.map((x) => ({ id: x.id, inicio: x.inicio, fin: x.fin, kmDia: x.kmDia, kmlDia: x.kmlDia })),
         movs: (d.movs || []).map((x) => ({ id: x.id, hora: x.hora, tipo: x.tipo, de: x.de, a: x.a, valor: x.valor, real: x.real, nota: x.nota })) }));
-      const r = await enviar({ accion: "sync", dias: enviados });
+      const r = await enviar({ accion: "sync", dias: enviados, saldos: Object.assign(saldos(), { fecha: hoyISO() }) });
       if (!r.ok) throw new Error(r.error || "La hoja no aceptó los datos");
       if (r.parametros) S.meta.param = r.parametros;
+      if (r.diasHoja) S.meta.hojaDias = Object.assign(S.meta.hojaDias || {}, r.diasHoja);
+      setTimeout(() => cargarPanel(null, true), 300);
       S.meta.scriptViejo = !r.parametros;
       let errores = 0;
       for (const res of r.dias || []) {
@@ -1050,7 +1204,7 @@
       const resto = pendientes().length;
       $("#sRes").innerHTML = '<div class="aviso' + (r && r.ok && !resto ? '" style="background:var(--mint);color:var(--mint-d)' : " rosa") + '">' +
         esc(r && r.ok && !resto ? "Listo: todo quedó en la hoja ✓" : (r && r.msg) || "No se pudo subir.") + "</div>" +
-        (S.meta.scriptViejo && r && r.ok ? '<div class="aviso">Subió, pero el script de la hoja está desactualizado: pega la versión 8 para tener propinas y el corte parcial.</div>' : "");
+        (S.meta.scriptViejo && r && r.ok ? '<div class="aviso">Subió, pero el script de la hoja está desactualizado: pega la versión 9 para tener propinas, el corte parcial y el panel.</div>' : "");
       b.textContent = resto ? "Reintentar (" + resto + ")" : "Subido ✓"; b.disabled = !resto;
     };
   }
