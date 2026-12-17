@@ -321,9 +321,10 @@
       const p = d.fecha.split("-"); const ds = new Date(+p[0], +p[1] - 1, +p[2]).getDay();
       if (d.carreras.length || d.turnos.length) r.dias++;
       d.carreras.forEach((c) => {
-        const vt = c.valor + (c.propina || 0);
-        r.ing += vt; r.n++; r.prop = (r.prop || 0) + (c.propina || 0); r.plat[c.plataforma] = (r.plat[c.plataforma] || 0) + vt;
+        const vt = c.valor + (c.propina || 0) - (c.comision || 0);
+        r.ing += vt; r.n++; r.prop = (r.prop || 0) + (c.propina || 0); r.com = (r.com || 0) + (c.comision || 0); r.plat[c.plataforma] = (r.plat[c.plataforma] || 0) + vt;
         Object.keys(c.pagos || {}).forEach((m) => (r.met[m] = (r.met[m] || 0) + c.pagos[m]));
+        if (c.comision) r.met["Cuenta Uber"] = (r.met["Cuenta Uber"] || 0) - c.comision;
         if (c.propina && c.propinaMetodo) r.met[c.propinaMetodo] = (r.met[c.propinaMetodo] || 0) + c.propina;
         const h = Math.floor(minDe(c.hora) / 60); r.hIng[h] += vt; r.dsIng[ds] += vt;
       });
@@ -390,7 +391,8 @@
       '<div style="text-align:right"><div class="muted small">Ingresos − gastos</div><div class="num" style="font-size:20px;font-weight:750;color:' + (r.ing - r.gas < 0 ? "var(--rose-d)" : "var(--mint-d)") + '">' + money(r.ing - r.gas) + "</div></div></div>" +
       '<div class="grid3"><div class="stat bg-sky"><div class="t">Por hora</div><div class="v num" style="font-size:16px">' + (r.horas >= 0.25 ? money(r.ing / r.horas) : "–") + '</div></div>' +
       '<div class="stat bg-lav"><div class="t">Horas</div><div class="v num" style="font-size:16px">' + horasTxt(r.horas) + '</div></div>' +
-      '<div class="stat bg-peach"><div class="t">Gastos</div><div class="v num" style="font-size:16px">' + money(r.gas) + "</div></div></div>" + bloqueNeto(fecha) + "</div>";
+      '<div class="stat bg-peach"><div class="t">Gastos</div><div class="v num" style="font-size:16px">' + money(r.gas) + "</div></div></div>" + bloqueNeto(fecha) +
+      (estadoCuadre(d) ? '<button class="btn ' + estadoCuadre(d).cls + '" id="bCuadre" style="margin-top:12px;min-height:46px;font-size:15px">' + esc(estadoCuadre(d).txt) + "</button>" : "") + "</div>";
     // lo que entró hoy a cada cuenta
     const met = CUENTAS.map((m) => ({ m, v: (r.met[m] || 0) - (r.metGas[m] || 0) })).filter((x) => x.v);
     const tot = saldos(); const totGen = Object.keys(tot).reduce((a, k) => a + tot[k], 0);
@@ -406,6 +408,7 @@
     $("#bCuentas").onclick = () => irA("cuentas");
     $("#bSubir").onclick = hojaSubir;
     $("#bCorte").onclick = () => hojaCorte(fecha);
+    if ($("#bCuadre")) $("#bCuadre").onclick = () => hojaCuadreUber(fecha);
     enlazarLista($("#v-hoy"), fecha);
     clearInterval(reloj);
     if (t) {
@@ -427,7 +430,7 @@
         const c = it.o, p = plat(c.plataforma);
         const pagos = Object.keys(c.pagos || {}).map((m) => (Object.keys(c.pagos).length > 1 ? lbl(m) + " " + money(c.pagos[m]) : lbl(m))).join(" + ");
         return '<button class="item" data-t="c" data-id="' + c.id + '">' + icono(c.plataforma) + '<span class="mid"><div class="a">' + esc(p.n) +
-          '</div><div class="b">' + esc(c.hora) + " · " + esc(pagos) + (c.propina ? " · propina " + money(c.propina) : "") + '</div></span><span class="der num">' + money(c.valor + (c.propina || 0)) + "</span></button>";
+          '</div><div class="b">' + esc(c.hora) + " · " + esc(pagos) + (c.propina ? " · propina " + money(c.propina) : "") + (c.comision ? " · comisión −" + money(c.comision) : "") + '</div></span><span class="der num">' + money(c.valor + (c.propina || 0)) + "</span></button>";
       }
       if (it.t === "g") {
         const g = it.o, k = cat(g.categoria);
@@ -709,6 +712,7 @@
       d.carreras.forEach((c) => {
         Object.keys(c.pagos || {}).forEach((m) => (s[m] = (s[m] || 0) + c.pagos[m]));
         if (c.propina && c.propinaMetodo) s[c.propinaMetodo] = (s[c.propinaMetodo] || 0) + c.propina;
+        if (c.comision) s["Cuenta Uber"] = (s["Cuenta Uber"] || 0) - c.comision;
       });
       d.gastos.forEach((g) => (s[g.metodo] = (s[g.metodo] || 0) - g.valor));
       (d.movs || []).forEach((m) => { if (m.de) s[m.de] = (s[m.de] || 0) - m.valor; if (m.a) s[m.a] = (s[m.a] || 0) + m.valor; });
@@ -740,6 +744,7 @@
         if (c.pagos && c.pagos[k]) out.push({ f: d.fecha, h: c.hora, t: plat(c.plataforma).n + " (carrera)", v: c.pagos[k] });
         if (c.propina && c.propinaMetodo === k) out.push({ f: d.fecha, h: c.hora, t: plat(c.plataforma).n + " (propina)", v: c.propina });
       });
+      if (k === "Cuenta Uber") { const com = d.carreras.reduce((a, c) => a + (c.comision || 0), 0); if (com) out.push({ f: d.fecha, h: "23:59", t: "Comisión Uber del día (viajes pagados directo)", v: -com }); }
       d.gastos.forEach((g) => { if (g.metodo === k) out.push({ f: d.fecha, h: g.hora, t: cat(g.categoria).txt ? lbl(cat(g.categoria).txt) : g.categoria, v: -g.valor }); });
       (d.movs || []).forEach((m) => {
         if (m.de === k) out.push({ f: d.fecha, h: m.hora, t: m.tipo === "retiro" ? "Sacaste para ti" + (m.nota ? " · " + m.nota : "") : "Pasaste a " + m.a, v: -m.valor, mov: m, fecha: d.fecha });
@@ -829,15 +834,86 @@
       '<div class="stat bg-lav"><div class="t">Horas</div><div class="v num" style="font-size:16px">' + horasTxt(r.horas) + '</div></div>' +
       '<div class="stat bg-peach"><div class="t">Gastos</div><div class="v num" style="font-size:16px">' + money(r.gas) + "</div></div></div>" +
       bloqueNeto(fecha) +
+      (estadoCuadre(d) ? '<button class="btn ' + estadoCuadre(d).cls + '" id="dCu" style="margin-top:10px;min-height:44px;font-size:15px">' + esc(estadoCuadre(d).txt) + "</button>" : "") +
       (d.syncError ? '<div class="aviso rosa">No subió a la hoja: ' + esc(d.syncError) + "</div>" : "") +
       '<div class="grid3" style="margin:12px 0"><button class="btn btn-dark" id="dC" style="font-size:15px">+ Carrera</button><button class="btn btn-peach" id="dG" style="font-size:15px">+ Gasto</button><button class="btn btn-sky" id="dT" style="font-size:15px">+ Turno</button></div>' +
       '<div class="card" style="margin:0" id="dLista">' + listaRegistros(d, true) + "</div>" +
       '<button class="btn btn-ghost" id="dNo">Cerrar</button>');
     $("#dC").onclick = () => hojaCarrera(null, fecha);
+    if ($("#dCu")) $("#dCu").onclick = () => hojaCuadreUber(fecha);
     $("#dG").onclick = () => hojaGasto(null, fecha);
     $("#dT").onclick = () => hojaTurno(fecha, null);
     $("#dNo").onclick = cerrarHoja;
     enlazarLista($("#dLista"), fecha);
+  }
+
+  // ================= Cuadrar con Uber (comisión de viajes pagados directo) =================
+  // Uber cobra su comisión de los viajes que el pasajero te paga directo (efectivo o Nequi)
+  // descontándola de tu Cuenta Uber. Escribes lo que la app de Uber dice que ganaste y la
+  // diferencia se reparte en esas carreras según el valor de cada una.
+  const directoUber = (c) => Math.max(0, c.valor - ((c.pagos || {})["Cuenta Uber"] || 0));
+  function calcularCuadre(d, appUber) {
+    const ubers = d.carreras.filter((c) => c.plataforma === "Uber");
+    const bruto = ubers.reduce((a, c) => a + c.valor + (c.propina || 0), 0);
+    const comision = bruto - appUber;
+    const directas = ubers.filter((c) => directoUber(c) > 0);
+    const base = directas.reduce((a, c) => a + directoUber(c), 0);
+    const reparto = {};
+    if (comision > 0 && base > 0) {
+      let asignado = 0;
+      directas.forEach((c, i) => {
+        const parte = i === directas.length - 1 ? comision - asignado : Math.round(comision * directoUber(c) / base);
+        reparto[c.id] = parte; asignado += parte;
+      });
+    }
+    return { ubers, bruto, comision, directas, base, reparto, pct: base ? comision / base * 100 : 0 };
+  }
+  function estadoCuadre(d) {
+    if (!d.carreras.some((c) => c.plataforma === "Uber")) return null;
+    const cu = d.cuadreUber;
+    if (!cu) return { txt: "⚖️ Cuadrar con Uber", cls: "btn-sky" };
+    const netoUber = d.carreras.filter((c) => c.plataforma === "Uber").reduce((a, c) => a + c.valor + (c.propina || 0) - (c.comision || 0), 0);
+    return netoUber === cu.app ? { txt: "✓ Uber cuadrado · comisión " + money(cu.comision), cls: "btn-ghost" } : { txt: "⚖️ Volver a cuadrar con Uber (cambiaron las carreras)", cls: "btn-sky" };
+  }
+  function hojaCuadreUber(fecha) {
+    const d = dia(fecha);
+    const ubers = d.carreras.filter((c) => c.plataforma === "Uber");
+    const bruto = ubers.reduce((a, c) => a + c.valor + (c.propina || 0), 0);
+    abrirHoja('<h3>Cuadrar con Uber<span class="muted small">' + (fecha === hoyISO() ? "hoy" : fechaLarga(fecha)) + "</span></h3>" +
+      '<div class="card" style="margin:0 0 10px"><div class="row"><span>Registraste en Uber</span><b class="num">' + money(bruto) + '</b></div><div class="muted tiny">' + ubers.length + " carreras · " +
+      ubers.filter((c) => directoUber(c) > 0).length + " te las pagaron directo (efectivo o Nequi)</div></div>" +
+      '<div class="field"><label>¿Cuánto dice la app de Uber que ganaste ' + (fecha === hoyISO() ? "hoy" : "ese día") + '?</label><input class="input num" id="uApp" inputmode="numeric" placeholder="Ej: 110.741" style="font-size:26px;font-weight:750" value="' +
+      (d.cuadreUber ? Number(d.cuadreUber.app).toLocaleString("es-CO") : "") + '"></div>' +
+      '<div id="uRes"></div>' +
+      '<button class="btn btn-dark" id="uOk" disabled>Cuadrar</button>' + (d.cuadreUber ? '<button class="btn btn-ghost danger" id="uDel">Quitar el cuadre</button>' : "") + '<button class="btn btn-ghost" id="uNo">Cancelar</button>');
+    let calc = null;
+    const pintar = () => {
+      const v = digits($("#uApp").value);
+      calc = v ? calcularCuadre(d, v) : null;
+      const ok = calc && calc.comision > 0 && calc.base > 0;
+      $("#uOk").disabled = !ok;
+      if (!calc) { $("#uRes").innerHTML = ""; return; }
+      if (calc.comision <= 0) { $("#uRes").innerHTML = '<div class="aviso">' + (calc.comision === 0 ? "Ya cuadra exacto: no hay comisión que repartir." : "La app de Uber muestra " + money(-calc.comision) + " más de lo que registraste. Puede faltar una carrera, una propina o un bono: revísalo antes de cuadrar.") + "</div>"; return; }
+      if (!calc.base) { $("#uRes").innerHTML = '<div class="aviso">No hay carreras de Uber pagadas directo para repartir la comisión.</div>'; return; }
+      $("#uRes").innerHTML = '<div class="card" style="margin:0 0 10px"><div class="row"><b>Comisión de Uber</b><b class="num" style="color:var(--rose-d)">−' + money(calc.comision) + '</b></div>' +
+        '<div class="muted tiny" style="margin-bottom:6px">Es el ' + km1(calc.pct) + "% de lo que te pagaron directo. Se descuenta de tu Cuenta Uber; el efectivo que tienes en la mano no cambia.</div>" +
+        calc.directas.map((c) => '<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="small">' + esc(c.hora) + " · " + money(c.valor) + '</span><span class="num small" style="color:var(--rose-d)">−' + money(calc.reparto[c.id]) + "</span></div>").join("") +
+        '<div class="row" style="padding-top:8px;border-top:1px solid var(--line)"><span>Uber en la hoja quedará en</span><b class="num">' + money(calc.bruto - calc.comision) + "</b></div></div>";
+      $("#uOk").textContent = "Cuadrar: descontar " + money(calc.comision);
+    };
+    $("#uApp").oninput = (e) => { const n = digits(e.target.value); e.target.value = n ? n.toLocaleString("es-CO") : ""; pintar(); };
+    $("#uNo").onclick = cerrarHoja;
+    $("#uOk").onclick = async () => {
+      if (!calc || !(calc.comision > 0)) return;
+      d.carreras.forEach((c) => { if (c.plataforma === "Uber") { if (calc.reparto[c.id]) c.comision = calc.reparto[c.id]; else delete c.comision; } });
+      d.cuadreUber = { app: digits($("#uApp").value), comision: calc.comision, t: Date.now() };
+      cerrarHoja(); await guardarDia(d); toast("Uber cuadrado: comisión " + money(calc.comision));
+    };
+    if (d.cuadreUber) $("#uDel").onclick = async () => {
+      d.carreras.forEach((c) => delete c.comision); delete d.cuadreUber;
+      cerrarHoja(); await guardarDia(d); toast("Se quitó el cuadre con Uber");
+    };
+    pintar(); setTimeout(() => $("#uApp").focus(), 250);
   }
 
   // ================= Datos que vienen de la hoja =================
@@ -1040,14 +1116,14 @@
       '<div class="grid2"><button class="btn btn-sky" id="aExp">Descargar copia</button><button class="btn btn-sky" id="aCsv">Descargar Excel (CSV)</button></div>' +
       '<label class="btn btn-ghost" style="margin-top:6px">Restaurar desde una copia<input type="file" id="aImp" accept=".json,application/json" style="display:none"></label></div>';
     html += '<div class="card"><h2>Este celular</h2><div class="small" id="aAlm">' + (DB.ok() ? "Guardando en el celular." : "<b style=\"color:var(--rose-d)\">Este navegador no deja guardar datos (¿modo incógnito?).</b>") + "</div>" +
-      '<div class="muted tiny" style="margin-top:8px">Mis Carreras · versión 4</div></div>';
+      '<div class="muted tiny" style="margin-top:8px">Mis Carreras · versión 5</div></div>';
     $("#v-ajustes").innerHTML = html;
     const leerCfg = () => { S.meta.config = { url: $("#aUrl").value.trim(), clave: $("#aClave").value.trim() }; guardarMeta(); pintarSync(); };
     $("#aUrl").onchange = leerCfg; $("#aClave").onchange = leerCfg;
     $("#aProbar").onclick = async () => {
       leerCfg();
       if (!S.meta.config.url) { toast("Pega primero la URL", true); return; }
-      try { const r = await enviar({ accion: "ping" }); if (r.parametros) { S.meta.param = r.parametros; guardarMeta(); } toast(r.ok ? (r.parametros ? "¡Conectado con la hoja!" : "Conectado, pero el script está desactualizado: pega la versión 9") : r.error, !r.ok || !r.parametros); }
+      try { const r = await enviar({ accion: "ping" }); if (r.parametros) { S.meta.param = r.parametros; guardarMeta(); } toast(r.ok ? (r.parametros ? "¡Conectado con la hoja!" : "Conectado, pero el script está desactualizado: pega la versión 10") : r.error, !r.ok || !r.parametros); }
       catch (e) { toast(navigator.onLine ? "No respondió la hoja. Revisa la URL." : "Sin internet ahora mismo", true); }
     };
     $("#aSync").onclick = () => { leerCfg(); hojaSubir(); };
@@ -1062,9 +1138,9 @@
   }
   function exportar() { descargar("mis-carreras-" + hoyISO() + ".json", JSON.stringify({ app: "mis-carreras", v: 3, dias: S.dias, meta: { ultPlat: S.meta.ultPlat } }), "application/json"); }
   function exportarCSV() {
-    const filas = [["Fecha", "Hora", "Tipo", "Plataforma/Categoría", "Valor", "Propina"].concat(METODOS.map(lbl)).concat(["Nota"])];
+    const filas = [["Fecha", "Hora", "Tipo", "Plataforma/Categoría", "Valor", "Propina"].concat(METODOS.map(lbl)).concat(["Nota", "Comisión Uber"])];
     Object.values(S.dias).sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach((d) => {
-      d.carreras.forEach((c) => filas.push([d.fecha, c.hora, "Carrera", plat(c.plataforma).n, c.valor, c.propina || ""].concat(METODOS.map((m) => ((c.pagos[m] || 0) + (c.propinaMetodo === m ? c.propina || 0 : 0)) || "")).concat([""])));
+      d.carreras.forEach((c) => filas.push([d.fecha, c.hora, "Carrera", plat(c.plataforma).n, c.valor, c.propina || ""].concat(METODOS.map((m) => ((c.pagos[m] || 0) + (c.propinaMetodo === m ? c.propina || 0 : 0) - (m === "Cuenta Uber" ? c.comision || 0 : 0)) || "")).concat(["", c.comision || ""])));
       d.gastos.forEach((g) => filas.push([d.fecha, g.hora, "Gasto", cat(g.categoria).txt ? lbl(cat(g.categoria).txt) : g.categoria, g.valor, ""].concat(METODOS.map((m) => (m === g.metodo ? -g.valor : ""))).concat([g.nota || ""])));
       (d.movs || []).forEach((x) => filas.push([d.fecha, x.hora, x.tipo === "ajuste" ? "Ajuste" : x.tipo === "retiro" ? "Retiro" : "Movimiento", lbl(x.de ? x.de + (x.a ? " → " + x.a : "") : x.a), x.valor, ""].concat(METODOS.map((m) => (m === x.de ? -x.valor : m === x.a ? x.valor : ""))).concat([x.nota || ""])));
     });
@@ -1108,7 +1184,7 @@
     sincronizando = true; pintarSync();
     try {
       const enviados = pend.map((d) => ({ fecha: d.fecha, rev: d.rev,
-        carreras: d.carreras.map((x) => ({ id: x.id, hora: x.hora, plataforma: x.plataforma, valor: x.valor, pagos: x.pagos, turno: x.turno, propina: x.propina || 0, propinaMetodo: x.propinaMetodo || "" })),
+        carreras: d.carreras.map((x) => ({ id: x.id, hora: x.hora, plataforma: x.plataforma, valor: x.valor, pagos: x.pagos, turno: x.turno, propina: x.propina || 0, propinaMetodo: x.propinaMetodo || "", comision: x.comision || 0 })),
         gastos: d.gastos.map((x) => ({ id: x.id, hora: x.hora, categoria: x.categoria, valor: x.valor, metodo: x.metodo, galon: x.galon, kmDesde: x.kmDesde, nota: x.nota })),
         turnos: d.turnos.map((x) => ({ id: x.id, inicio: x.inicio, fin: x.fin, kmDia: x.kmDia, kmlDia: x.kmlDia })),
         movs: (d.movs || []).map((x) => ({ id: x.id, hora: x.hora, tipo: x.tipo, de: x.de, a: x.a, valor: x.valor, real: x.real, nota: x.nota })) }));
