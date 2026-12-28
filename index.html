@@ -1266,7 +1266,7 @@
       '<div class="grid2"><button class="btn btn-sky" id="aExp">Descargar copia</button><button class="btn btn-sky" id="aCsv">Descargar Excel (CSV)</button></div>' +
       '<label class="btn btn-ghost" style="margin-top:6px">Restaurar desde una copia<input type="file" id="aImp" accept=".json,application/json" style="display:none"></label></div>';
     html += '<div class="card"><h2>Este celular</h2><div class="small" id="aAlm">' + (DB.ok() ? "Guardando en el celular." : "<b style=\"color:var(--rose-d)\">Este navegador no deja guardar datos (¿modo incógnito?).</b>") + "</div>" +
-      '<div class="muted tiny" style="margin-top:8px">Mis Carreras · versión 6.1</div></div>';
+      '<div class="muted tiny" style="margin-top:8px">Mis Carreras · versión 6.2</div></div>';
     $("#v-ajustes").innerHTML = html;
     const leerCfg = () => { S.meta.config = { url: $("#aUrl").value.trim(), clave: $("#aClave").value.trim() }; guardarMeta(); pintarSync(); };
     $("#aUrl").onchange = leerCfg; $("#aClave").onchange = leerCfg;
@@ -1544,7 +1544,13 @@
     try { await migrarV3(); } catch (e) {}
     pintar();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-    if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      const habia = !!navigator.serviceWorker.controller;
+      let recargada = false;
+      // Cuando llega una versión nueva de la app, se recarga sola una vez
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (habia && !recargada) { recargada = true; location.reload(); } });
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => reg.update()).catch(() => {});
+    }
     window.addEventListener("online", () => { pintar(); sincronizar(false); });
     window.addEventListener("offline", pintarSync);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) { pintar(); sincronizar(false); } });
